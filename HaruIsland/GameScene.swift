@@ -222,8 +222,11 @@ final class GameScene: SKScene {
     
     
     override func didMove(to view: SKView) {
-        backgroundColor = .systemBlue
-        scaleMode = .aspectFill
+
+        self.size = CGSize(width: 1520, height: 960)
+        scaleMode = .resizeFill
+        backgroundColor = .clear
+        
         
         let backgroundImage = SKSpriteNode(imageNamed: "room")
         backgroundImage.position = CGPoint(x: size.width/2, y: size.height/2)

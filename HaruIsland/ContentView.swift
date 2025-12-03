@@ -13,12 +13,21 @@ struct ContentView: View {
     private var scene: SKScene {
         let scene = GameScene()
         
-        scene.size = CGSize(width: 1520, height: 960)
         return scene
     }
     
     var body: some View {
-        SpriteView(scene: scene)
-            .ignoresSafeArea()
+        GeometryReader { geo in
+            ZStack {
+                Color("backgroundColor")
+                    .ignoresSafeArea()
+                
+                SpriteView(scene: scene, options: [.allowsTransparency])
+                    .aspectRatio(1520.0/960.0, contentMode: .fit)
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .ignoresSafeArea()
+                
+            }
+        }
     }
 }
