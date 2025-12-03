@@ -14,7 +14,6 @@ struct ContentView: View {
         let scene = GameScene()
         
         scene.size = CGSize(width: 1520, height: 960)
-        scene.scaleMode = .aspectFit
         return scene
     }
     

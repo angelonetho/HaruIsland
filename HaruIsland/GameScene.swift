@@ -196,7 +196,8 @@ final class GameScene: SKScene {
                 node.position = CGPoint(x: screenX, y: screenY)
                 
             } else {
-                let node = PlayerNode(color: .red, size: CGSize(width: 50, height: 50))
+                let node = PlayerNode(imageNamed: "haru") // nome da imagem no Assets
+                node.setScale(0.075)
                 node.position = CGPoint(x: screenX, y: screenY)
                 node.zPosition = 1
                 addChild(node)
@@ -222,7 +223,7 @@ final class GameScene: SKScene {
     
     override func didMove(to view: SKView) {
         backgroundColor = .systemBlue
-        scaleMode = .resizeFill
+        scaleMode = .aspectFill
         
         let backgroundImage = SKSpriteNode(imageNamed: "room")
         backgroundImage.position = CGPoint(x: size.width/2, y: size.height/2)
