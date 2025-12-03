@@ -6,19 +6,20 @@
 //
 
 import SwiftUI
+import SpriteKit
 
 struct ContentView: View {
-    var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
+    
+    private var scene: SKScene {
+        let scene = GameScene()
+        
+        scene.size = CGSize(width: 1520, height: 960)
+        scene.scaleMode = .aspectFit
+        return scene
     }
-}
-
-#Preview {
-    ContentView()
+    
+    var body: some View {
+        SpriteView(scene: scene)
+            .ignoresSafeArea()
+    }
 }

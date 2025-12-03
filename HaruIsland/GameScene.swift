@@ -1,0 +1,221 @@
+//
+//  GameScene.swift
+//  HaruIsland
+//
+//  Created by Angelo Andrioli Netho on 21/10/25.
+//
+
+import SpriteKit
+
+final class GameScene: SKScene {
+    
+    struct GameState {
+        var player: Player?
+        var room: Room?
+    }
+    
+    private var playerNodes: [UUID: PlayerNode] = [:]
+    
+    var gameState: GameState = GameState()
+    
+    struct newConnectionpacketMessage: Codable {
+        var packetType: String = "NEW_CONNECTION"
+        var nickname: String = "Rocknatalino"
+    }
+
+    private var webSocketTask: URLSessionWebSocketTask?
+    
+    private func connectToServer() {
+        guard let url = URL(string: "wss://haru-island-server-test.onrender.com/ws/game") else {
+            print("invalid URL")
+            return
+        }
+        
+        let session = URLSession(configuration: .default)
+        webSocketTask = session.webSocketTask(with: url)
+        
+        webSocketTask?.resume()
+        
+        print("Trying to connect to Haru Island server...")
+        
+        listen()
+
+        webSocketTask?.sendPing { error in
+            if let error = error {
+                print("Failed to connect: \(error.localizedDescription)")
+            } else {
+                print("Connected to the server!")
+            }
+        }
+        
+        sendMessage()
+    }
+    
+    func listen() {
+        webSocketTask?.receive { result in
+            switch result {
+            case .failure(let error):
+                print("Error: \(error)")
+            case .success(let message):
+                switch message {
+                case .string(let text):
+                    print("Text: \(text)")
+                    self.handleReceivedMessage(text)
+                case .data(let data):
+                    print("Data: \(data)")
+                @unknown default:
+                    break
+                }
+                
+                self.listen()
+            }
+        }
+    }
+    
+    private func handleReceivedMessage(_ message: String) {
+        guard let data = message.data(using: .utf8) else { return }
+        
+        let decoder = JSONDecoder()
+        
+        do {
+            let header = try decoder.decode(PacketHeader.self, from: data)
+            
+            switch header.packetType {
+            case .player:
+                let packet = try decoder.decode(PlayerPacket.self, from: data)
+                print("RECEBIDO: \(packet)")
+                print(packet.player.name)
+                self.gameState.player = packet.player
+                
+            case .room:
+                let packet = try decoder.decode(RoomPacket.self, from: data)
+                print("RECEBIDO: \(packet)")
+                self.gameState.room = packet.room
+                
+            case .playerMovement:
+                let packet = try decoder.decode(PlayerMovementPacket.self, from: data)
+                print("RECEBIDO: \(packet)")
+                self.handlePlayerMovement(packet: packet)
+                
+            case .playerPosition:
+                let packet = try decoder.decode(PlayerPositionPacket.self, from: data)
+                print("RECEBIDO: \(packet)")
+                self.handlePlayerPosition(packet: packet)
+                
+            default:
+                print("packetType não identificado ou não implementado ainda: \(header.packetType)")
+                break
+            }
+        } catch {
+            print("ta moiado. obs: moiou. Erro: \(error)");
+        }
+    }
+    
+    private func sendMessage() {
+        let message = newConnectionpacketMessage()
+        sendJSON(message)
+        
+    }
+    
+    func sendJSON<T: Encodable>(_ object: T) {
+        do {
+            let data = try JSONEncoder().encode(object)
+            guard let jsonString = String(data: data, encoding: .utf8) else { return }
+            webSocketTask?.send(.string(jsonString)) { error in
+                if let error = error {
+                    print("Erro ao enviar JSON:", error)
+                } else {
+                    print("JSON enviado:", jsonString)
+                }
+            }
+        } catch {
+            print("Falha ao codificar JSON:", error)
+        }
+    }
+    
+    private func handlePlayerPosition(packet: PlayerPositionPacket) {
+        guard var room = gameState.room else { return }
+
+        if let index = room.players.firstIndex(where: { $0.uuid == packet.playerUuid }) {
+            room.players[index].position = Vector2(x: Float(packet.x), y: Float(packet.y))
+            gameState.room = room
+        }
+    }
+    
+    private func handlePlayerMovement(packet: PlayerMovementPacket) {
+        guard var room = gameState.room else { return }
+
+        if let index = room.players.firstIndex(where: { $0.uuid == packet.playerUuid }) {
+            room.players[index].destination = Vector2(x: Float(packet.x), y: Float(packet.y))
+            gameState.room = room
+        }
+    }
+    
+    private func renderPlayersInRoom() {
+        guard let room = gameState.room else { return }
+        
+        let players = room.players
+        
+        var seenIds = Set<UUID>()
+        
+        for player in players {
+            let id = player.uuid
+            
+            seenIds.insert(id)
+            
+            let screenX = CGFloat(player.position.x)
+            let screenY = size.height - CGFloat(player.position.y)
+            
+            if let node = playerNodes[id] {
+                node.position = CGPoint(x: screenX, y: screenY)
+                
+            } else {
+                let node = PlayerNode(color: .red, size: CGSize(width: 50, height: 50))
+                node.position = CGPoint(x: screenX, y: screenY)
+                node.zPosition = 1
+                addChild(node)
+                playerNodes[id] = node
+                
+            }
+        }
+        
+        let idsToRemove = playerNodes.keys.filter { !seenIds.contains($0) }
+        
+        idsToRemove.forEach { id in
+            playerNodes[id]?.removeFromParent()
+            playerNodes.removeValue(forKey: id)
+        }
+    }
+    
+    override func update(_ currentTime: TimeInterval) {
+        super.update(currentTime)
+        
+        renderPlayersInRoom()
+    }
+    
+    
+    override func didMove(to view: SKView) {
+        backgroundColor = .systemBlue
+        scaleMode = .resizeFill
+        
+        let backgroundImage = SKSpriteNode(imageNamed: "room")
+        backgroundImage.position = CGPoint(x: size.width/2, y: size.height/2)
+        backgroundImage.zPosition = -1
+        
+        backgroundImage.size = self.size
+        
+        
+        addChild(backgroundImage)
+        
+        connectToServer()
+    }
+    
+    override func willMove(from view: SKView) {
+        webSocketTask?.cancel(with: .goingAway, reason: nil)
+    }
+    
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        
+    }
+
+}
