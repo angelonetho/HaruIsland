@@ -18,7 +18,7 @@ struct ContentView: View {
     
     var body: some View {
         GeometryReader { geo in
-            ZStack {
+            ZStack(alignment: .center) {
                 Color("backgroundColor")
                     .ignoresSafeArea()
                 
@@ -28,6 +28,6 @@ struct ContentView: View {
                     .ignoresSafeArea()
                 
             }
-        }
+        }.ignoresSafeArea()
     }
 }

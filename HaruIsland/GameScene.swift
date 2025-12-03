@@ -132,6 +132,7 @@ final class GameScene: SKScene {
             let data = try JSONEncoder().encode(object)
             guard let jsonString = String(data: data, encoding: .utf8) else { return }
             webSocketTask?.send(.string(jsonString)) { error in
+                
                 if let error = error {
                     print("Erro ao enviar JSON:", error)
                 } else {
@@ -173,6 +174,21 @@ final class GameScene: SKScene {
 
         if let index = room.players.firstIndex(where: { $0.uuid == packet.playerUuid }) {
             room.players[index].destination = Vector2(x: Float(packet.x), y: Float(packet.y))
+            gameState.room = room
+        }
+    }
+    
+    private func sendPlayerMovementUpdate(position: CGPoint) {
+        guard gameState.player != nil else { return }
+        
+        let message = PlayerPositionPacket(playerUuid: gameState.player!.uuid, x: position.x, y: position.y)
+        
+        sendJSON(message)
+        
+        guard var room = gameState.room else { return }
+
+        if let index = room.players.firstIndex(where: { $0.uuid == gameState.player?.uuid }) {
+            room.players[index].position = Vector2(x: Float(position.x), y: Float(position.y))
             gameState.room = room
         }
     }
@@ -245,7 +261,13 @@ final class GameScene: SKScene {
     }
     
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first else { return }
         
+        let location = touch.location(in: self)
+        
+        let fixedLocation = CGPoint(x: location.x, y: size.height - location.y)
+        
+        sendPlayerMovementUpdate(position: fixedLocation)
     }
 
 }

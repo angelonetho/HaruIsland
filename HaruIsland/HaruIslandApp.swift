@@ -12,7 +12,7 @@ struct HaruIslandApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .frame(minWidth: 800, minHeight: 500)
+                .frame(minWidth: 240, minHeight: 152)
         }.defaultSize(CGSize(width: 1520, height: 960))
             .windowResizability(.automatic)
     }
