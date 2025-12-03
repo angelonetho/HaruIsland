@@ -196,13 +196,13 @@ final class GameScene: SKScene {
                 node.position = CGPoint(x: screenX, y: screenY)
                 
             } else {
-                let node = PlayerNode(imageNamed: "haru") // nome da imagem no Assets
-                node.setScale(0.075)
+                let node = PlayerNode(player: player)
+                
                 node.position = CGPoint(x: screenX, y: screenY)
                 node.zPosition = 1
                 addChild(node)
-                playerNodes[id] = node
                 
+                playerNodes[id] = node
             }
         }
         
