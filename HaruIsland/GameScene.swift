@@ -102,6 +102,16 @@ final class GameScene: SKScene {
                 print("RECEBIDO: \(packet)")
                 self.handlePlayerPosition(packet: packet)
                 
+            case .addPlayer:
+                let packet = try decoder.decode(AddPlayerPacket.self, from: data)
+                print("RECEBIDO: \(packet)")
+                handleAddPlayer(packet: packet)
+                
+            case .removePlayer:
+                let packet = try decoder.decode(RemovePlayerPacket.self, from: data)
+                print("RECEBIDO: \(packet)")
+                handleRemovePlayer(packet: packet)
+                
             default:
                 print("packetType não identificado ou não implementado ainda: \(header.packetType)")
                 break
@@ -130,6 +140,22 @@ final class GameScene: SKScene {
             }
         } catch {
             print("Falha ao codificar JSON:", error)
+        }
+    }
+    
+    private func handleAddPlayer(packet: AddPlayerPacket) {
+        guard gameState.room != nil else { return }
+        
+        let newPlayer = packet.player
+        
+        gameState.room?.players.append(newPlayer)
+    }
+    
+    private func handleRemovePlayer(packet: RemovePlayerPacket) {
+        guard gameState.room != nil else { return }
+        
+        if let index = gameState.room?.players.firstIndex(where: { $0.uuid == packet.playerUuid }) {
+            gameState.room?.players.remove(at: index)
         }
     }
     
