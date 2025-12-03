@@ -7,9 +7,11 @@
 
 import SpriteKit
 
-class PlayerNode: SKSpriteNode {
+class PlayerNode: SKNode {
     
     let player: Player
+    let sprite: SKSpriteNode
+    let nicknameLabel: SKLabelNode
     
     init(player: Player) {
         self.player = player
@@ -21,24 +23,26 @@ class PlayerNode: SKSpriteNode {
             height: texture.size().height * scale
         )
         
-        super.init(texture: texture, color: .clear, size: scaledSize)
+        self.sprite = SKSpriteNode(texture: texture, color: .clear, size: scaledSize)
+        self.nicknameLabel = SKLabelNode(text: player.name)
         
-        let nicknameLabel = SKLabelNode(text: player.name)
+        super.init()
+        
+        sprite.anchorPoint = CGPoint(x: 0.5, y: -0.35)
+        sprite.position = .zero
+        addChild(sprite)
+        
         nicknameLabel.fontSize = 22
         nicknameLabel.fontColor = .black
         nicknameLabel.fontName = "Arial"
         nicknameLabel.horizontalAlignmentMode = .center
         nicknameLabel.verticalAlignmentMode = .bottom
-        nicknameLabel.position = CGPoint(x: 0, y: size.height * -1 + 24)
+        nicknameLabel.position = CGPoint(x: 0, y: 12)
         nicknameLabel.zPosition = 2
-        
         addChild(nicknameLabel)
     }
     
     required init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
-    
 }
-
