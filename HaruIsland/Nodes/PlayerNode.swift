@@ -28,7 +28,7 @@ class PlayerNode: SKNode {
         
         super.init()
         
-        sprite.anchorPoint = CGPoint(x: 0.5, y: -0.35)
+        sprite.anchorPoint = CGPoint(x: 0.5, y: 0.5)
         sprite.position = .zero
         addChild(sprite)
         
@@ -37,7 +37,7 @@ class PlayerNode: SKNode {
         nicknameLabel.fontName = "Arial"
         nicknameLabel.horizontalAlignmentMode = .center
         nicknameLabel.verticalAlignmentMode = .bottom
-        nicknameLabel.position = CGPoint(x: 0, y: 12)
+        nicknameLabel.position = CGPoint(x: 0, y: (sprite.size.height / 2 + 28) * -1)
         nicknameLabel.zPosition = 2
         addChild(nicknameLabel)
     }
