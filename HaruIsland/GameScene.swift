@@ -48,7 +48,7 @@ final class GameScene: SKScene {
             }
         }
         
-        sendMessage()
+        sendHandShakePacketMessage()
     }
     
     func listen() {
@@ -121,7 +121,7 @@ final class GameScene: SKScene {
         }
     }
     
-    private func sendMessage() {
+    private func sendHandShakePacketMessage() {
         let message = newConnectionpacketMessage()
         sendJSON(message)
         
@@ -176,6 +176,7 @@ final class GameScene: SKScene {
             room.players[index].destination = Vector2(x: Float(packet.x), y: Float(packet.y))
             gameState.room = room
         }
+        
     }
     
     private func sendPlayerMovementUpdate(position: CGPoint) {
@@ -236,11 +237,10 @@ final class GameScene: SKScene {
         renderPlayersInRoom()
     }
     
-    
     override func didMove(to view: SKView) {
 
         self.size = CGSize(width: 1520, height: 960)
-        scaleMode = .resizeFill
+        scaleMode = .aspectFit
         backgroundColor = .clear
         
         

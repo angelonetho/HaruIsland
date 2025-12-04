@@ -38,7 +38,7 @@ class PlayerNode: SKNode {
         nicknameLabel.horizontalAlignmentMode = .center
         nicknameLabel.verticalAlignmentMode = .bottom
         nicknameLabel.position = CGPoint(x: 0, y: (sprite.size.height / 2 + 28) * -1)
-        nicknameLabel.zPosition = 2
+        nicknameLabel.zPosition = 0
         addChild(nicknameLabel)
     }
     
