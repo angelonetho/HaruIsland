@@ -24,7 +24,7 @@ final class GameScene: SKScene {
         var packetType: String = "NEW_CONNECTION"
         var nickname: String = "Rocknatalino"
     }
-
+    
     private var webSocketTask: URLSessionWebSocketTask?
     
     private func connectToServer() {
@@ -41,7 +41,7 @@ final class GameScene: SKScene {
         print("Trying to connect to Haru Island server...")
         
         listen()
-
+        
         webSocketTask?.sendPing { error in
             if let error = error {
                 print("Failed to connect: \(error.localizedDescription)")
@@ -164,7 +164,7 @@ final class GameScene: SKScene {
     
     private func handlePlayerPosition(packet: PlayerPositionPacket) {
         guard var room = gameState.room else { return }
-
+        
         if let index = room.players.firstIndex(where: { $0.uuid == packet.playerUuid }) {
             room.players[index].position = Vector2(x: Float(packet.x), y: Float(packet.y))
             gameState.room = room
@@ -173,7 +173,7 @@ final class GameScene: SKScene {
     
     private func handlePlayerMovement(packet: PlayerMovementPacket) {
         guard var room = gameState.room else { return }
-
+        
         if let index = room.players.firstIndex(where: { $0.uuid == packet.playerUuid }) {
             room.players[index].destination = Vector2(x: Float(packet.x), y: Float(packet.y))
             gameState.room = room
@@ -189,7 +189,7 @@ final class GameScene: SKScene {
         sendJSON(message)
         
         guard var room = gameState.room else { return }
-
+        
         if let index = room.players.firstIndex(where: { $0.uuid == gameState.player?.uuid }) {
             room.players[index].destination = Vector2(x: Float(position.x), y: Float(position.y))
             gameState.room = room
@@ -202,13 +202,6 @@ final class GameScene: SKScene {
         let message = PlayerPositionPacket(playerUuid: gameState.player!.uuid, x: position.x, y: position.y)
         
         sendJSON(message)
-        
-//        guard var room = gameState.room else { return }
-//
-//        if let index = room.players.firstIndex(where: { $0.uuid == gameState.player?.uuid }) {
-//            room.players[index].position = Vector2(x: Float(position.x), y: Float(position.y))
-//            gameState.room = room
-//        }
     }
     
     private func renderPlayersInRoom(deltaTime: TimeInterval) {
@@ -217,7 +210,7 @@ final class GameScene: SKScene {
         let players = room.players
         
         var seenIds = Set<UUID>()
-
+        
         for idx in players.indices {
             var player = room.players[idx]
             let id = player.uuid
@@ -235,11 +228,10 @@ final class GameScene: SKScene {
                 let distance = sqrt(dx * dx + dy * dy)
                 
                 if distance < 1 {
+                    
                     room.players[idx] = player
                     continue
                 }
-                
-                print("DESTINATION: \(player.destination)")
                 
                 let step = min(300 * CGFloat(CGFloat(deltaTime)), distance)
                 
@@ -255,7 +247,7 @@ final class GameScene: SKScene {
                 
                 let posPoint = CGPoint(x: CGFloat(player.position.x), y: CGFloat(player.position.y))
                 
-                if (player.uuid == gameState.player?.uuid && distance < 1) {
+                if (player.uuid == gameState.player?.uuid && distance < 10) {
                     sendPlayerPositionUpdate(position: posPoint)
                 }
                 
@@ -298,7 +290,7 @@ final class GameScene: SKScene {
     }
     
     override func didMove(to view: SKView) {
-
+        
         self.size = CGSize(width: 1520, height: 960)
         scaleMode = .aspectFit
         backgroundColor = .clear
@@ -327,5 +319,5 @@ final class GameScene: SKScene {
         
         sendPlayerMovementUpdate(position: fixedLocation)
     }
-
+    
 }
