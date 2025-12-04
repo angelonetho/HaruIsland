@@ -114,6 +114,11 @@ final class GameScene: SKScene {
                 print("RECEBIDO: \(packet)")
                 handleRemovePlayer(packet: packet)
                 
+            case .chatMessage:
+                let packet = try decoder.decode(ChatMessagePacket.self, from: data)
+                print("RECEBIDO: \(packet)")
+                handleChatMessage(packet: packet)
+                
             default:
                 print("packetType não identificado ou não implementado ainda: \(header.packetType)")
                 break
@@ -181,6 +186,18 @@ final class GameScene: SKScene {
         
     }
     
+    private func handleChatMessage(packet: ChatMessagePacket) {
+        guard gameState.room != nil else { return }
+        
+        guard let node = playerNodes[packet.playerUuid] else { return }
+        
+        node.chatMessage.text = packet.message
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            node.chatMessage.text = ""
+        }
+    }
+    
     private func sendPlayerMovementUpdate(position: CGPoint) {
         guard gameState.player != nil else { return }
         
@@ -221,6 +238,13 @@ final class GameScene: SKScene {
             let screenY = size.height - CGFloat(player.position.y)
             
             if let node = playerNodes[id] {
+                
+                if node.chatMessage.text?.isEmpty ?? true {
+                    node.chatContainer.isHidden = true
+                } else {
+                    node.chatContainer.isHidden = false
+                }
+                
                 node.position = CGPoint(x: screenX, y: screenY)
                 
                 let dx = CGFloat(player.destination.x - player.position.x)
@@ -319,5 +343,5 @@ final class GameScene: SKScene {
         
         sendPlayerMovementUpdate(position: fixedLocation)
     }
-    
 }
+
