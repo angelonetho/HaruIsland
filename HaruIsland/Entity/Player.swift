@@ -10,14 +10,14 @@ import Foundation
 struct Player: Codable {
     let uuid: UUID
     let name: String
-    var position: Vector2
-    var destination: Vector2
+    var position: CGPoint
+    var destination: CGPoint
     
-    init(uuid: UUID, name: String, positionX: Float, positionY: Float, destinationX: Float, destinationY: Float) {
+    init(uuid: UUID, name: String, positionX: CGFloat, positionY: CGFloat, destinationX: CGFloat, destinationY: CGFloat) {
         self.uuid = uuid
         self.name = name
-        self.position = Vector2(x: positionX, y: positionY)
-        self.destination = Vector2(x: destinationX, y: destinationY)
+        self.position = CGPoint(x: positionX, y: positionY)
+        self.destination = CGPoint(x: destinationX, y: destinationY)
     }
     
     // TODO: Isso aqui é gambiarra porque o servidor manda o objeto player de um jeito estranho!
@@ -37,13 +37,13 @@ struct Player: Codable {
             uuid = try container.decode(UUID.self, forKey: .uuid)
             name = try container.decode(String.self, forKey: .name)
             
-            let x = try container.decode(Float.self, forKey: .x)
-            let y = try container.decode(Float.self, forKey: .y)
-            position = Vector2(x: x, y: y)
+            let x = try container.decode(CGFloat.self, forKey: .x)
+            let y = try container.decode(CGFloat.self, forKey: .y)
+            position = CGPoint(x: x, y: y)
             
-            let destX = try container.decode(Float.self, forKey: .destinationX)
-            let destY = try container.decode(Float.self, forKey: .destinationY)
-            destination = Vector2(x: destX, y: destY)
+            let destX = try container.decode(CGFloat.self, forKey: .destinationX)
+            let destY = try container.decode(CGFloat.self, forKey: .destinationY)
+            destination = CGPoint(x: destX, y: destY)
         }
     
     func encode(to encoder: Encoder) throws {

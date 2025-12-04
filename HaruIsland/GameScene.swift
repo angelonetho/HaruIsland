@@ -166,7 +166,7 @@ final class GameScene: SKScene {
         guard var room = gameState.room else { return }
         
         if let index = room.players.firstIndex(where: { $0.uuid == packet.playerUuid }) {
-            room.players[index].position = Vector2(x: Float(packet.x), y: Float(packet.y))
+            room.players[index].position = CGPoint(x: packet.x, y: packet.y)
             gameState.room = room
         }
     }
@@ -175,7 +175,7 @@ final class GameScene: SKScene {
         guard var room = gameState.room else { return }
         
         if let index = room.players.firstIndex(where: { $0.uuid == packet.playerUuid }) {
-            room.players[index].destination = Vector2(x: Float(packet.x), y: Float(packet.y))
+            room.players[index].destination = CGPoint(x: packet.x, y: packet.y)
             gameState.room = room
         }
         
@@ -191,7 +191,7 @@ final class GameScene: SKScene {
         guard var room = gameState.room else { return }
         
         if let index = room.players.firstIndex(where: { $0.uuid == gameState.player?.uuid }) {
-            room.players[index].destination = Vector2(x: Float(position.x), y: Float(position.y))
+            room.players[index].destination = CGPoint(x: position.x, y: position.y)
             gameState.room = room
         }
     }
@@ -242,8 +242,8 @@ final class GameScene: SKScene {
                     continue
                 }
                 
-                player.position.x += Float((dx / distance) * step)
-                player.position.y += Float((dy / distance) * step)
+                player.position.x += CGFloat((dx / distance) * step)
+                player.position.y += CGFloat((dy / distance) * step)
                 
                 let posPoint = CGPoint(x: CGFloat(player.position.x), y: CGFloat(player.position.y))
                 
