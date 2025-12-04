@@ -9,6 +9,8 @@ import SpriteKit
 
 final class GameScene: SKScene {
     
+    var lastUpdateTime: TimeInterval = 0
+    
     struct GameState {
         var player: Player?
         var room: Room?
@@ -182,26 +184,42 @@ final class GameScene: SKScene {
     private func sendPlayerMovementUpdate(position: CGPoint) {
         guard gameState.player != nil else { return }
         
-        let message = PlayerPositionPacket(playerUuid: gameState.player!.uuid, x: position.x, y: position.y)
+        let message = PlayerMovementPacket(playerUuid: gameState.player!.uuid, x: position.x, y: position.y)
         
         sendJSON(message)
         
         guard var room = gameState.room else { return }
 
         if let index = room.players.firstIndex(where: { $0.uuid == gameState.player?.uuid }) {
-            room.players[index].position = Vector2(x: Float(position.x), y: Float(position.y))
+            room.players[index].destination = Vector2(x: Float(position.x), y: Float(position.y))
             gameState.room = room
         }
     }
     
-    private func renderPlayersInRoom() {
-        guard let room = gameState.room else { return }
+    private func sendPlayerPositionUpdate(position: CGPoint) {
+        guard gameState.player != nil else { return }
+        
+        let message = PlayerPositionPacket(playerUuid: gameState.player!.uuid, x: position.x, y: position.y)
+        
+        sendJSON(message)
+        
+//        guard var room = gameState.room else { return }
+//
+//        if let index = room.players.firstIndex(where: { $0.uuid == gameState.player?.uuid }) {
+//            room.players[index].position = Vector2(x: Float(position.x), y: Float(position.y))
+//            gameState.room = room
+//        }
+    }
+    
+    private func renderPlayersInRoom(deltaTime: TimeInterval) {
+        guard var room = gameState.room else { return }
         
         let players = room.players
         
         var seenIds = Set<UUID>()
-        
-        for player in players {
+
+        for idx in players.indices {
+            var player = room.players[idx]
             let id = player.uuid
             
             seenIds.insert(id)
@@ -212,6 +230,36 @@ final class GameScene: SKScene {
             if let node = playerNodes[id] {
                 node.position = CGPoint(x: screenX, y: screenY)
                 
+                let dx = CGFloat(player.destination.x - player.position.x)
+                let dy = CGFloat(player.destination.y - player.position.y)
+                let distance = sqrt(dx * dx + dy * dy)
+                
+                if distance < 1 {
+                    room.players[idx] = player
+                    continue
+                }
+                
+                print("DESTINATION: \(player.destination)")
+                
+                let step = min(300 * CGFloat(CGFloat(deltaTime)), distance)
+                
+                if distance <= step {
+                    player.position.x = player.destination.x
+                    player.position.y = player.destination.y
+                    room.players[idx] = player
+                    continue
+                }
+                
+                player.position.x += Float((dx / distance) * step)
+                player.position.y += Float((dy / distance) * step)
+                
+                let posPoint = CGPoint(x: CGFloat(player.position.x), y: CGFloat(player.position.y))
+                
+                if (player.uuid == gameState.player?.uuid && distance < 1) {
+                    sendPlayerPositionUpdate(position: posPoint)
+                }
+                
+                room.players[idx] = player
             } else {
                 let node = PlayerNode(player: player)
                 
@@ -229,12 +277,24 @@ final class GameScene: SKScene {
             playerNodes[id]?.removeFromParent()
             playerNodes.removeValue(forKey: id)
         }
+        
+        gameState.room = room
     }
     
     override func update(_ currentTime: TimeInterval) {
         super.update(currentTime)
         
-        renderPlayersInRoom()
+        let deltaTime: TimeInterval
+        
+        if lastUpdateTime == 0 {
+            deltaTime = 0
+        } else {
+            deltaTime = currentTime - lastUpdateTime
+        }
+        
+        lastUpdateTime = currentTime
+        
+        renderPlayersInRoom(deltaTime: deltaTime)
     }
     
     override func didMove(to view: SKView) {
@@ -243,13 +303,11 @@ final class GameScene: SKScene {
         scaleMode = .aspectFit
         backgroundColor = .clear
         
-        
         let backgroundImage = SKSpriteNode(imageNamed: "room")
         backgroundImage.position = CGPoint(x: size.width/2, y: size.height/2)
         backgroundImage.zPosition = -1
         
         backgroundImage.size = self.size
-        
         
         addChild(backgroundImage)
         

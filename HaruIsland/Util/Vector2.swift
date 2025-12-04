@@ -6,7 +6,7 @@
 //
 
 struct Vector2: Codable {
-    let x: Float
-    let y: Float
+    var x: Float
+    var y: Float
 }
 

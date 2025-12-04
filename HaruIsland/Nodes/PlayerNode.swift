@@ -9,9 +9,11 @@ import SpriteKit
 
 class PlayerNode: SKNode {
     
-    let player: Player
+    var player: Player
     let sprite: SKSpriteNode
     let nicknameLabel: SKLabelNode
+    let playerMovementSpeed: CGFloat = 200
+    var hasToUpdatePosition: Bool = false
     
     init(player: Player) {
         self.player = player
@@ -44,5 +46,31 @@ class PlayerNode: SKNode {
     
     required init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+    
+    func updateVisualPositionDuringMovement(delta: TimeInterval) {
+        
+        let dx = CGFloat(self.player.destination.x - self.player.position.x)
+        let dy = CGFloat(self.player.destination.y - self.player.position.y)
+        let distance = sqrt(dx * dx + dy * dy)
+        
+        if (distance < 1) {
+            self.hasToUpdatePosition = true
+            return
+        }
+        
+        print("DESTINATION: \(self.player.destination)")
+        
+        let step = min(playerMovementSpeed * CGFloat((CGFloat(delta))), distance)
+        
+        if (distance <= step) {
+            self.player.position.x = self.player.destination.x
+            self.player.position.y = self.player.destination.y
+            return
+        }
+        
+        self.player.position.x += Float((dx / distance) * step)
+        self.player.position.y += Float((dy / distance) * step)
+        
     }
 }

@@ -10,6 +10,7 @@ import Foundation
 struct PlayerMovementPacket : Packet {
     static var packetType: PacketType = .playerMovement
     
+    var packetType: String = packetType.rawValue
     var playerUuid: UUID
     var x: CGFloat
     var y: CGFloat
