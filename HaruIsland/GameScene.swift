@@ -277,7 +277,7 @@ final class GameScene: SKScene, ObservableObject {
                 player.position.x += CGFloat((dx / distance) * step)
                 player.position.y += CGFloat((dy / distance) * step)
                 
-                let posPoint = CGPoint(x: CGFloat(player.position.x), y: CGFloat(player.position.y))
+                let posPoint = CGPoint(x: CGFloat(player.destination.x), y: CGFloat(player.destination.y))
                 
                 if (player.uuid == gameState.player?.uuid && distance < 10) {
                     sendPlayerPositionUpdate(position: posPoint)
