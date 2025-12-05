@@ -52,12 +52,33 @@ class PlayerNode: SKNode {
         chatMessage.horizontalAlignmentMode = .center
         chatMessage.verticalAlignmentMode = .center
         chatMessage.fontColor = .black.withAlphaComponent(0.8)
+
+        chatContainer.fillColor = .white.withAlphaComponent(0.8)
+        chatContainer.position = CGPoint(x: 0, y: sprite.size.height / 2 + 36)
+        chatContainer.zPosition = 10
+        addChild(chatContainer)
+        
+        chatContainer.addChild(chatMessage)
+        
+        chatContainer.alpha = 0.0
+        
+    }
+    
+    required init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    func exhibitChatMessage(message: String) {
+        chatContainer.removeAllActions()
+        chatMessage.removeAllActions()
+        
+        self.chatMessage.text = message
         
         let textSize = chatMessage.frame.size
         
         let padding: CGFloat = 16
         let containerWidth = textSize.width + padding * 2
-        let containerHeight = textSize.height + padding * 2
+        let containerHeight = textSize.height + padding * 1
         
         chatContainer.path = CGPath(
             roundedRect: CGRect(x: -containerWidth / 2, y: -containerHeight/2, width: containerWidth, height: containerHeight),
@@ -66,18 +87,17 @@ class PlayerNode: SKNode {
             transform: nil
         )
         
-        chatContainer.fillColor = .white.withAlphaComponent(0.8)
-        chatContainer.position = CGPoint(x: 0, y: sprite.size.height / 2 + 36)
-        chatContainer.zPosition = 0
-        addChild(chatContainer)
+        chatContainer.alpha = 1.0
+        chatMessage.alpha = 1.0
         
-        chatContainer.addChild(chatMessage)
+        let fadeOut = SKAction.sequence([
+            SKAction.wait(forDuration: 3.0),
+            SKAction.fadeOut(withDuration: 0.3)
+        ])
         
+        chatContainer.run(fadeOut)
+        chatMessage.run(fadeOut)
         
-    }
-    
-    required init?(coder aDecoder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
     }
     
     func updateVisualPositionDuringMovement(delta: TimeInterval) {

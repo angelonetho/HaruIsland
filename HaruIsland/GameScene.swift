@@ -191,11 +191,7 @@ final class GameScene: SKScene {
         
         guard let node = playerNodes[packet.playerUuid] else { return }
         
-        node.chatMessage.text = packet.message
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-            node.chatMessage.text = ""
-        }
+        node.exhibitChatMessage(message: packet.message)
     }
     
     private func sendPlayerMovementUpdate(position: CGPoint) {
@@ -238,13 +234,7 @@ final class GameScene: SKScene {
             let screenY = size.height - CGFloat(player.position.y)
             
             if let node = playerNodes[id] {
-                
-                if node.chatMessage.text?.isEmpty ?? true {
-                    node.chatContainer.isHidden = true
-                } else {
-                    node.chatContainer.isHidden = false
-                }
-                
+                 
                 node.position = CGPoint(x: screenX, y: screenY)
                 
                 let dx = CGFloat(player.destination.x - player.position.x)
