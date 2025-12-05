@@ -10,10 +10,15 @@ import SpriteKit
 
 struct ContentView: View {
     
-    private var scene: SKScene {
-        let scene = GameScene()
+    @State private var chatMessage: String = ""
+    @State private var gameScene = GameScene()
+    
+    private func sendMessage() {
+        guard !chatMessage.isEmpty else { return }
+      
+        gameScene.sendChatMessage(message: chatMessage)
         
-        return scene
+        chatMessage = ""
     }
     
     var body: some View {
@@ -22,10 +27,22 @@ struct ContentView: View {
                 Color("backgroundColor")
                     .ignoresSafeArea()
                 
-                SpriteView(scene: scene, options: [.allowsTransparency])
+                SpriteView(scene: gameScene, options: [.allowsTransparency])
                     .aspectRatio(1520.0/960.0, contentMode: .fit)
                     .frame(width: geo.size.width, height: geo.size.height)
                     .ignoresSafeArea()
+                
+                VStack {
+                    Spacer()
+                    HStack {
+                        TextField("Digite sua mensagem...", text: $chatMessage)
+                            .textFieldStyle(.roundedBorder)
+                            .onSubmit {
+                                sendMessage()
+                            }
+                    }
+                    .padding()
+                }.frame(maxWidth: 1520)
                 
             }
         }.ignoresSafeArea()

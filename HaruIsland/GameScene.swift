@@ -217,6 +217,16 @@ final class GameScene: SKScene {
         sendJSON(message)
     }
     
+    public func sendChatMessage(message: String) {
+        guard gameState.player != nil else { return }
+        
+        let message = ChatMessagePacket(playerUuid: gameState.player!.uuid, message: message)
+        
+        sendJSON(message)
+        
+        handleChatMessage(packet: message)
+    }
+    
     private func renderPlayersInRoom(deltaTime: TimeInterval) {
         guard var room = gameState.room else { return }
         
