@@ -6,8 +6,11 @@
 //
 
 import SpriteKit
+internal import Combine
 
-final class GameScene: SKScene {
+final class GameScene: SKScene, ObservableObject {
+    
+    @Published var connectionState: ConnectionState = .disconnected
     
     var lastUpdateTime: TimeInterval = 0
     
@@ -20,11 +23,6 @@ final class GameScene: SKScene {
     
     var gameState: GameState = GameState()
     
-    struct newConnectionpacketMessage: Codable {
-        var packetType: String = "NEW_CONNECTION"
-        var nickname: String = "Rocknatalino"
-    }
-    
     private var webSocketTask: URLSessionWebSocketTask?
     
     private func connectToServer() {
@@ -32,6 +30,8 @@ final class GameScene: SKScene {
             print("invalid URL")
             return
         }
+        
+        connectionState = .connecting
         
         let session = URLSession(configuration: .default)
         webSocketTask = session.webSocketTask(with: url)
@@ -47,10 +47,11 @@ final class GameScene: SKScene {
                 print("Failed to connect: \(error.localizedDescription)")
             } else {
                 print("Connected to the server!")
+                DispatchQueue.main.async {
+                    self.connectionState = .connected
+                }
             }
         }
-        
-        sendHandShakePacketMessage()
     }
     
     func listen() {
@@ -62,7 +63,9 @@ final class GameScene: SKScene {
                 switch message {
                 case .string(let text):
                     print("Text: \(text)")
-                    self.handleReceivedMessage(text)
+                    DispatchQueue.main.async {
+                        self.handleReceivedMessage(text)
+                    }
                 case .data(let data):
                     print("Data: \(data)")
                 @unknown default:
@@ -128,12 +131,6 @@ final class GameScene: SKScene {
         }
     }
     
-    private func sendHandShakePacketMessage() {
-        let message = newConnectionpacketMessage()
-        sendJSON(message)
-        
-    }
-    
     func sendJSON<T: Encodable>(_ object: T) {
         do {
             let data = try JSONEncoder().encode(object)
@@ -194,6 +191,15 @@ final class GameScene: SKScene {
         node.exhibitChatMessage(message: packet.message)
     }
     
+    public func sendHandShakePacketMessage(nickname: String) {
+        
+        let message = NewConnectionPacket(nickname: nickname)
+        
+        print(message)
+        
+        sendJSON(message)
+    }
+    
     private func sendPlayerMovementUpdate(position: CGPoint) {
         guard gameState.player != nil else { return }
         
@@ -224,7 +230,9 @@ final class GameScene: SKScene {
         
         sendJSON(message)
         
-        handleChatMessage(packet: message)
+        DispatchQueue.main.async {
+            self.handleChatMessage(packet: message)
+        }
     }
     
     private func renderPlayersInRoom(deltaTime: TimeInterval) {

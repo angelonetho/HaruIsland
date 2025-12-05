@@ -10,12 +10,15 @@ import SpriteKit
 
 struct ContentView: View {
     
+    let nickname: String
+    
     @State private var chatMessage: String = ""
-    @State private var gameScene = GameScene()
+    @StateObject private var gameScene = GameScene()
+    @State private var hasHandshaked = false
     
     private func sendMessage() {
         guard !chatMessage.isEmpty else { return }
-      
+        
         gameScene.sendChatMessage(message: chatMessage)
         
         chatMessage = ""
@@ -31,6 +34,15 @@ struct ContentView: View {
                     .aspectRatio(1520.0/960.0, contentMode: .fit)
                     .frame(width: geo.size.width, height: geo.size.height)
                     .ignoresSafeArea()
+                    .onChange(of: gameScene.connectionState) {
+                        oldValue, newValue in
+                        
+                        if newValue == .connected && !hasHandshaked{
+                            print("publishing handshake")
+                            gameScene.sendHandShakePacketMessage(nickname: nickname)
+                            hasHandshaked = true
+                        }
+                    }
                 
                 VStack {
                     Spacer()
