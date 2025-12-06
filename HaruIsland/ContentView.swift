@@ -31,7 +31,7 @@ struct ContentView: View {
                     .ignoresSafeArea()
                 
                 SpriteView(scene: gameScene, options: [.allowsTransparency])
-                    .aspectRatio(1520.0/960.0, contentMode: .fit)
+                    .aspectRatio(1520.0/960.0, contentMode: .fill)
                     .frame(width: geo.size.width, height: geo.size.height)
                     .ignoresSafeArea()
                     .onChange(of: gameScene.connectionState) {
@@ -47,8 +47,7 @@ struct ContentView: View {
                 VStack {
                     Spacer()
                     HStack {
-                        TextField("Digite sua mensagem...", text: $chatMessage)
-                            .textFieldStyle(.roundedBorder)
+                        TextInputView(value: $chatMessage, prompt: "Digite sua mensagem...")
                             .onSubmit {
                                 sendMessage()
                             }
