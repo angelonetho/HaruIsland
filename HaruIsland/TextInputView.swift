@@ -15,7 +15,9 @@ public struct TextInputView: View {
     
     public var body: some View {
         
-        TextField(prompt, text: $value)
+        TextField(text: $value) {
+            Text(prompt).foregroundStyle(.gray)
+        }
             .focused($isFocused)
             .foregroundStyle(.black)
             .padding()
