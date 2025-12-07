@@ -66,6 +66,7 @@ struct ContentView: View {
                     Color(.black).opacity(0.3)
                     VStack {
                         Text("Connection Lost")
+                            .font(.yusei(size: 24))
                         CustomButton(title: "Reload", action: {
                             disconnected = false
                             hasHandshaked = false
