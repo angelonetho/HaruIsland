@@ -8,6 +8,7 @@
 import SpriteKit
 internal import Combine
 
+@MainActor
 final class GameScene: SKScene, ObservableObject {
     
     @Published var connectionState: ConnectionState = .disconnected
@@ -59,6 +60,9 @@ final class GameScene: SKScene, ObservableObject {
             switch result {
             case .failure(let error):
                 print("Error: \(error)")
+                DispatchQueue.main.async {
+                    self.handleDisconnect()
+                }
             case .success(let message):
                 switch message {
                 case .string(let text):
@@ -72,7 +76,9 @@ final class GameScene: SKScene, ObservableObject {
                     break
                 }
                 
-                self.listen()
+                DispatchQueue.main.async {
+                    self.listen()
+                }
             }
         }
     }
@@ -139,6 +145,7 @@ final class GameScene: SKScene, ObservableObject {
                 
                 if let error = error {
                     print("Erro ao enviar JSON:", error)
+                    DispatchQueue.main.async { self.handleDisconnect() }
                 } else {
                     print("JSON enviado:", jsonString)
                 }
@@ -146,6 +153,11 @@ final class GameScene: SKScene, ObservableObject {
         } catch {
             print("Falha ao codificar JSON:", error)
         }
+    }
+    
+    private func handleDisconnect() {
+        self.connectionState = .disconnected
+        print("DESCONECTADO!!!")
     }
     
     private func handleAddPlayer(packet: AddPlayerPacket) {
@@ -252,7 +264,7 @@ final class GameScene: SKScene, ObservableObject {
             let screenY = size.height - CGFloat(player.position.y)
             
             if let node = playerNodes[id] {
-                 
+                
                 node.position = CGPoint(x: screenX, y: screenY)
                 
                 let dx = CGFloat(player.destination.x - player.position.x)

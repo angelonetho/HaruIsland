@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var chatMessage: String = ""
     @StateObject private var gameScene = GameScene()
     @State private var hasHandshaked = false
+    @State private var disconnected = false
     
     private func sendMessage() {
         guard !chatMessage.isEmpty else { return }
@@ -42,6 +43,10 @@ struct ContentView: View {
                             gameScene.sendHandShakePacketMessage(nickname: nickname)
                             hasHandshaked = true
                         }
+                        
+                        if newValue == .disconnected{
+                            disconnected = true
+                        }
                     }
                 
                 VStack {
@@ -54,6 +59,11 @@ struct ContentView: View {
                     }
                     .padding()
                 }.frame(maxWidth: 1520)
+                
+                if disconnected {
+                    Color(.black).opacity(0.3)
+                    Text("Connection Lost")
+                }
                 
             }
         }.ignoresSafeArea()
