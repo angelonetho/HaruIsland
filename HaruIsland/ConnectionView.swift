@@ -42,34 +42,31 @@ struct ConnectionView: View {
                                 runGame()
                             }
                         
-                        Button {
-                            runGame()
-                        } label: {
-                            Text("Connect")
-                        }.buttonStyle(.bordered)
-                        
+                        CustomButton(title: "Connect", action: runGame)
                     }
-                    
-                    Spacer()
-                    
-                    Text("Copyright 2025 Angelo Netho. All rights reserved.")
-                        .font(.yusei(size: 24))
-                        .foregroundStyle(Color("darkColor"))
-                }
-                .padding()
-                .background(
-                    EllipticalGradient(
-                        stops: [
-                            Gradient.Stop(color: Color(red: 1, green: 0.93, blue: 0.76), location: 0.00),
-                            Gradient.Stop(color: Color(red: 0.94, green: 0.79, blue: 0.44), location: 1.00),
-                        ],
-                        center: UnitPoint(x: 0.5, y: 0.5)
+                        
+                        Spacer()
+                        
+                        Text("Copyright 2025 Angelo Netho. All rights reserved.")
+                            .font(.yusei(size: 24))
+                            .foregroundStyle(.black)
+                            .opacity(0.7)
+                    }
+                    .padding()
+                    .background(
+                        EllipticalGradient(
+                            stops: [
+                                Gradient.Stop(color: Color(red: 1, green: 0.93, blue: 0.76), location: 0.00),
+                                Gradient.Stop(color: Color(red: 0.94, green: 0.79, blue: 0.44), location: 1.00),
+                            ],
+                            center: UnitPoint(x: 0.5, y: 0.5)
+                        )
                     )
-                )
+                }
             }
         }
     }
-}
+
 
 #Preview {
     ConnectionView()
