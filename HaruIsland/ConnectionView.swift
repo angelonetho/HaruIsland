@@ -20,7 +20,7 @@ struct ConnectionView: View {
     
     var body: some View {
         if showGameScene {
-            ContentView(nickname: nickname)
+            ContentView(nickname: nickname, showGameScene: $showGameScene)
         } else {
             ZStack {
                 Color("backgroundColor")

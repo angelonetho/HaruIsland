@@ -12,6 +12,8 @@ struct ContentView: View {
     
     let nickname: String
     
+    @Binding var showGameScene: Bool
+    
     @State private var chatMessage: String = ""
     @StateObject private var gameScene = GameScene()
     @State private var hasHandshaked = false
@@ -62,7 +64,14 @@ struct ContentView: View {
                 
                 if disconnected {
                     Color(.black).opacity(0.3)
-                    Text("Connection Lost")
+                    VStack {
+                        Text("Connection Lost")
+                        CustomButton(title: "Reload", action: {
+                            disconnected = false
+                            hasHandshaked = false
+                            showGameScene = false
+                        })
+                    }
                 }
                 
             }
