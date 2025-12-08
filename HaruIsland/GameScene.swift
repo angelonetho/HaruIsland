@@ -6,6 +6,7 @@
 //
 
 import SpriteKit
+import UIKit
 internal import Combine
 
 @MainActor
@@ -361,7 +362,11 @@ final class GameScene: SKScene, ObservableObject {
         
         let fixedLocation = CGPoint(x: location.x, y: size.height - location.y)
         
-        sendPlayerMovementUpdate(position: fixedLocation)
+        if let image = UIImage(named: "roomHitbox") {
+            if isPixelTargetGreen(at: fixedLocation, in: image) {
+                sendPlayerMovementUpdate(position: fixedLocation)
+            }
+        }
     }
 }
 
