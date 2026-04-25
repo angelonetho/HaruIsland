@@ -58,9 +58,11 @@ struct ContentView: View {
                             .onSubmit {
                                 sendMessage()
                             }
+                            .frame(width: 368, height: 32)
                     }
                     .padding()
-                }.frame(maxWidth: 1520)
+                }
+                .frame(maxWidth: 1520)
                 
                 if disconnected {
                     Color(.black).opacity(0.3)

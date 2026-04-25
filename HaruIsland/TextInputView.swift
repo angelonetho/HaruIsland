@@ -20,42 +20,49 @@ public struct TextInputView: View {
         }
         .focused($isFocused)
         .foregroundStyle(.black)
-        .padding()
-        .font(.yusei(size: 28))
-        .frame(width: 412)
+        .padding(.horizontal, 6)
+        .font(.yusei(size: 12))
+        //.frame(width: 412)
+        .frame(minHeight: 32)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 6)
                 .fill(Color("shadowColor"))
                 .overlay(
                     UnevenRoundedRectangle(
                         cornerRadii: RectangleCornerRadii(
-                            topLeading: 6,
-                            bottomLeading: 12,
-                            bottomTrailing: 12,
-                            topTrailing: 6
+                            topLeading: 3,
+                            bottomLeading: 6,
+                            bottomTrailing: 6,
+                            topTrailing: 3
                         )
                     )
                     .fill(.white)
-                    .padding(.top, 8)
-                    .padding(.horizontal, 6)
+                    .padding(.top, 4)
+                    .padding(.horizontal, 3)
                     , alignment: .bottom
                 )
         )
-        .cornerRadius(12)
+        .cornerRadius(6)
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .inset(by: 2)
-                .stroke(Color("darkColor"), lineWidth: 4)
+            RoundedRectangle(cornerRadius: 6)
+                .inset(by: 1)
+                .stroke(Color("darkColor"), lineWidth: 2)
         )
         .overlay(
             Group {
                 if isFocused {
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: 6)
                         .inset(by: 0)
-                        .stroke(Color("aquaColor"), lineWidth: 2)
+                        .stroke(Color("aquaColor"), lineWidth: 1)
                 }
             }
         )
     }
+}
+
+#Preview {
+    TextInputView(value: .constant(""), prompt: "Digite sua mensagem...")
+        .frame(width: 368, height: 32)
+        .padding()
 }
 
