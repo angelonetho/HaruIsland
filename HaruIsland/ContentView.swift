@@ -20,7 +20,7 @@ struct ContentView: View {
     @State private var disconnected = false
     
     private func sendMessage() {
-        guard !chatMessage.isEmpty else { return }
+        guard !chatMessage.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         
         gameScene.sendChatMessage(message: chatMessage)
         
@@ -58,9 +58,11 @@ struct ContentView: View {
                             .onSubmit {
                                 sendMessage()
                             }
+                            .frame(width: 368, height: 32)
                     }
                     .padding()
-                }.frame(maxWidth: 1520)
+                }
+                .frame(maxWidth: 1520)
                 
                 if disconnected {
                     Color(.black).opacity(0.3)
