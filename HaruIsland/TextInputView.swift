@@ -20,7 +20,7 @@ public struct TextInputView: View {
         }
         .focused($isFocused)
         .foregroundStyle(.black)
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 12)
         .font(.yusei(size: 12))
         //.frame(width: 412)
         .frame(minHeight: 32)
