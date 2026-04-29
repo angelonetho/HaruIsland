@@ -35,7 +35,10 @@ struct ContentView: View {
                 
                 SpriteView(scene: gameScene, options: [.allowsTransparency])
                     .aspectRatio(1520.0/960.0, contentMode: .fill)
-                    .frame(width: geo.size.width, height: geo.size.height)
+                    .frame(
+                        width: UIScreen.main.bounds.width,
+                        height: UIScreen.main.bounds.height
+                    )
                     .ignoresSafeArea()
                     .onChange(of: gameScene.connectionState) {
                         oldValue, newValue in
@@ -50,20 +53,7 @@ struct ContentView: View {
                             disconnected = true
                         }
                     }
-                
-                VStack {
-                    Spacer()
-                    HStack {
-                        TextInputView(value: $chatMessage, prompt: "Digite sua mensagem...")
-                            .onSubmit {
-                                sendMessage()
-                            }
-                            .frame(width: 368, height: 32)
-                    }
-                    .padding()
-                }
-                .frame(maxWidth: 1520)
-                
+            
                 if disconnected {
                     Color(.black).opacity(0.3)
                     VStack {
@@ -78,6 +68,18 @@ struct ContentView: View {
                 }
                 
             }
-        }.ignoresSafeArea()
+
+        }
+        .safeAreaInset(edge: .bottom) {
+        HStack {
+            TextInputView(value: $chatMessage, prompt: "Digite sua mensagem...")
+                .onSubmit {
+                    sendMessage()
+                }
+                .frame(width: 368, height: 32)
+        }
+        .padding()
+        .frame(maxWidth: 1520)
+    }
     }
 }
