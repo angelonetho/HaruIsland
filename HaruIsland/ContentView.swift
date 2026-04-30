@@ -72,7 +72,7 @@ struct ContentView: View {
         }
         .safeAreaInset(edge: .bottom) {
         HStack {
-            TextInputView(value: $chatMessage, prompt: "Digite sua mensagem...")
+            ChatTextInputView(value: $chatMessage, prompt: "Digite sua mensagem...")
                 .onSubmit {
                     sendMessage()
                 }

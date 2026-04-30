@@ -20,40 +20,39 @@ public struct TextInputView: View {
         }
         .focused($isFocused)
         .foregroundStyle(.black)
-        .padding(.horizontal, 12)
-        .font(.yusei(size: 12))
-        //.frame(width: 412)
-        .frame(minHeight: 32)
+        .padding()
+        .font(.yusei(size: 28))
+        .frame(width: 412)
         .background(
-            RoundedRectangle(cornerRadius: 6)
+            RoundedRectangle(cornerRadius: 12)
                 .fill(Color("shadowColor"))
                 .overlay(
                     UnevenRoundedRectangle(
                         cornerRadii: RectangleCornerRadii(
-                            topLeading: 3,
-                            bottomLeading: 6,
-                            bottomTrailing: 6,
-                            topTrailing: 3
+                            topLeading: 6,
+                            bottomLeading: 12,
+                            bottomTrailing: 12,
+                            topTrailing: 6
                         )
                     )
                     .fill(.white)
-                    .padding(.top, 4)
-                    .padding(.horizontal, 3)
+                    .padding(.top, 8)
+                    .padding(.horizontal, 6)
                     , alignment: .bottom
                 )
         )
-        .cornerRadius(6)
+        .cornerRadius(12)
         .overlay(
-            RoundedRectangle(cornerRadius: 6)
-                .inset(by: 1)
-                .stroke(Color("darkColor"), lineWidth: 2)
+            RoundedRectangle(cornerRadius: 12)
+                .inset(by: 2)
+                .stroke(Color("darkColor"), lineWidth: 4)
         )
         .overlay(
             Group {
                 if isFocused {
-                    RoundedRectangle(cornerRadius: 6)
+                    RoundedRectangle(cornerRadius: 12)
                         .inset(by: 0)
-                        .stroke(Color("aquaColor"), lineWidth: 1)
+                        .stroke(Color("aquaColor"), lineWidth: 2)
                 }
             }
         )
@@ -65,4 +64,3 @@ public struct TextInputView: View {
         .frame(width: 368, height: 32)
         .padding()
 }
-
