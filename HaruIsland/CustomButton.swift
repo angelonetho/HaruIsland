@@ -19,7 +19,7 @@ struct CustomButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.mochiyPopOne(size: 36))
+                .font(.mochiyPopOne(size: 32))
                 .foregroundStyle(.white)
                 .stroke(color: Color("darkColor"), width: 1.7)
                 .offset(x: 0, y: -4)
@@ -33,8 +33,8 @@ struct CustomButton: View {
 struct CustomButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.yusei(size: 28))
-            .frame(width: 412)
+            .font(.yusei(size: 32))
+            .frame(width: 232)
             .background(
                 RoundedRectangle(cornerRadius: 16)
                     .fill(.black)

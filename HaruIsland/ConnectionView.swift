@@ -27,23 +27,27 @@ struct ConnectionView: View {
                     .ignoresSafeArea()
                 
                 VStack {
-                    Spacer()
-                    Image("logo")
-                        .resizable()
-                        .scaledToFit()
-                    
-                    VStack() {
-                        Text("How would you like to be called on the island?")
-                            .font(.yusei(size: 24))
-                            .foregroundStyle(Color("darkColor"))
+                    VStack(spacing:32) {
+                        Spacer()
+                        Image("logo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width:360)
                         
-                        TextInputView(value: $nickname, prompt: "")
-                            .onSubmit {
-                                runGame()
-                            }
+                        VStack(spacing: 16) {
+                            Text("How would you like to be called on the island?")
+                                .font(.yusei(size: 24))
+                                .foregroundStyle(Color("darkColor"))
+                            
+                            TextInputView(value: $nickname, prompt: "")
+                                .frame(width: 412)
+                                .onSubmit {
+                                    runGame()
+                                }
+                                
+                        }
                         
                         CustomButton(title: "Connect", action: runGame)
-                    }
                         
                         Spacer()
                         
@@ -52,7 +56,8 @@ struct ConnectionView: View {
                             .foregroundStyle(.black)
                             .opacity(0.7)
                     }
-                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .padding(64)
                     .background(
                         EllipticalGradient(
                             stops: [
@@ -63,9 +68,12 @@ struct ConnectionView: View {
                         )
                     )
                 }
+                .padding(32)
             }
+           
         }
     }
+}
 
 
 #Preview {
