@@ -21,6 +21,7 @@ public struct TextInputView: View {
         .focused($isFocused)
         .foregroundStyle(.black)
         .padding()
+        .padding(.horizontal, 8)
         .font(.yusei(size: 28))
         .frame(width: 412)
         .background(

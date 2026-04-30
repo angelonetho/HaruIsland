@@ -48,7 +48,6 @@ struct ContentView: View {
                         }
                     }
                 
-                // Teclado sobreposto dentro da cena, com padding dinâmico
                 VStack {
                     Spacer()
                     HStack {
@@ -60,8 +59,7 @@ struct ContentView: View {
                     }
                     .padding(.horizontal)
                     .padding(.bottom, keyboardHeight > 0 ? keyboardHeight + 32 : 32)
-                    // ↑ 32px do fundo da cena quando fechado,
-                    //   sobe junto com o teclado quando aberto
+
                 }
                 .frame(maxWidth: 1520)
                 .animation(.easeOut(duration: 0.25), value: keyboardHeight)
