@@ -10,18 +10,28 @@ import SwiftUI
 public struct TextInputView: View {
     @Binding var value: String
     let prompt: String
-    
-    @FocusState var isFocused: Bool
-    
+
+    @FocusState.Binding var isFocused: Bool
+
     public var body: some View {
-        
-        TextField(text: $value) {
-            Text(prompt).foregroundStyle(.gray)
+
+        ZStack(alignment: .leading) {
+            if value.isEmpty {
+                Text(prompt)
+                    .foregroundStyle(.gray)
+                    .font(.yusei(size: 28))
+                    .padding()
+                    .padding(.horizontal, 8)
+                    .allowsHitTesting(false)
+            }
+            TextField("", text: $value)
+                .textFieldStyle(.plain)
+                .focused($isFocused)
+                .foregroundStyle(.black)
+                .padding()
+                .padding(.horizontal, 8)
+                .font(.yusei(size: 28))
         }
-        .focused($isFocused)
-        .foregroundStyle(.black)
-        .padding()
-        .font(.yusei(size: 28))
         .frame(width: 412)
         .background(
             RoundedRectangle(cornerRadius: 12)
@@ -60,7 +70,13 @@ public struct TextInputView: View {
 }
 
 #Preview {
-    TextInputView(value: .constant(""), prompt: "Digite sua mensagem...")
-        .frame(width: 368, height: 32)
-        .padding()
+    struct Wrapper: View {
+        @FocusState var focused: Bool
+        var body: some View {
+            TextInputView(value: .constant(""), prompt: "Digite sua mensagem...", isFocused: $focused)
+                .frame(width: 368, height: 32)
+                .padding()
+        }
+    }
+    return Wrapper()
 }

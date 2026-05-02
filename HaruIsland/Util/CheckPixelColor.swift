@@ -5,11 +5,9 @@
 //  Created by Angelo Andrioli Netho on 08/12/25.
 //
 
-import UIKit
+import CoreGraphics
 
-func isPixelTargetGreen(at point: CGPoint, in image: UIImage) -> Bool {
-    guard let cgImage = image.cgImage else { return false }
-    
+func isPixelTargetGreen(at point: CGPoint, in cgImage: CGImage) -> Bool {
     let width = cgImage.width
     let height = cgImage.height
     
