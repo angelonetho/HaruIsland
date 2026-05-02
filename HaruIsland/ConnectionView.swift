@@ -53,7 +53,7 @@ struct ConnectionView: View {
                             
                             Spacer()
                             
-                            Text("Copyright 2025 Angelo Netho. All rights reserved.")
+                            Text("Copyright 2025-2026 Angelo Netho. All rights reserved.")
                                 .font(.yusei(size: 24))
                                 .foregroundStyle(.black)
                                 .opacity(0.7)

@@ -53,15 +53,15 @@ struct CustomButtonStyle: ButtonStyle {
                         )
                         .fill(
                             isHovered
-                                ? AnyShapeStyle(Color(red: 0, green: 0.82, blue: 1))
-                                : AnyShapeStyle(LinearGradient(
-                                    stops: [
-                                        Gradient.Stop(color: Color(red: 0.45, green: 0.9, blue: 1), location: 0.25),
-                                        Gradient.Stop(color: Color(red: 0, green: 0.82, blue: 1), location: 1.00),
-                                    ],
-                                    startPoint: UnitPoint(x: 0.5, y: 0),
-                                    endPoint: UnitPoint(x: 0.5, y: 1)
-                                ))
+                            ? AnyShapeStyle(Color(red: 0, green: 0.82, blue: 1))
+                            : AnyShapeStyle(LinearGradient(
+                                stops: [
+                                    Gradient.Stop(color: Color(red: 0.45, green: 0.9, blue: 1), location: 0.25),
+                                    Gradient.Stop(color: Color(red: 0, green: 0.82, blue: 1), location: 1.00),
+                                ],
+                                startPoint: UnitPoint(x: 0.5, y: 0),
+                                endPoint: UnitPoint(x: 0.5, y: 1)
+                            ))
                         )
                         .padding(.bottom, 8)
                         .padding(.horizontal, 6),
@@ -77,7 +77,7 @@ struct CustomButtonStyle: ButtonStyle {
                     startPoint: UnitPoint(x: 0.5, y: 0),
                     endPoint: UnitPoint(x: 0.5, y: 1)
                 )
-               
+                
             )
             .cornerRadius(16)
             .overlay(
@@ -87,7 +87,6 @@ struct CustomButtonStyle: ButtonStyle {
             )
             .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
             .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
-            //.animation(.easeInOut(duration: 0.15), value: isHovered)
             .onHover { hovering in
                 isHovered = hovering
                 if hovering {
