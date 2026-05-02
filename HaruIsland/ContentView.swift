@@ -86,6 +86,7 @@ struct ContentView: View {
                             
                         }
                         CustomButton(title: "Disconnect", width: 332 ,action: {
+                            gameScene.disconnect()
                             disconnected = false
                             hasHandshaked = false
                             showGameScene = false

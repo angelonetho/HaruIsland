@@ -351,8 +351,13 @@ final class GameScene: SKScene, ObservableObject {
         connectToServer()
     }
     
-    override func willMove(from view: SKView) {
+    func disconnect() {
         webSocketTask?.cancel(with: .goingAway, reason: nil)
+        webSocketTask = nil
+    }
+
+    override func willMove(from view: SKView) {
+        disconnect()
     }
     
     override func mouseDown(with event: NSEvent) {
