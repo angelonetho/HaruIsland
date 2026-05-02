@@ -50,6 +50,17 @@ struct ContentView: View {
                     }
                 
                 VStack {
+                    HStack{
+                        Spacer()
+                        CornerButton() {
+                            
+                        }
+                    }
+                    Spacer()
+                }
+                .padding()
+                
+                VStack {
                     Spacer()
                     HStack {
                         TextInputView(value: $chatMessage, prompt: "Digite sua mensagem...", isFocused: $chatFocused)
