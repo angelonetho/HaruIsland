@@ -7,7 +7,7 @@
 
 import SwiftUI
 import SpriteKit
-internal import Combine
+import AppKit
 
 struct ContentView: View {
     
@@ -19,7 +19,8 @@ struct ContentView: View {
     @StateObject private var gameScene = GameScene()
     @State private var hasHandshaked = false
     @State private var disconnected = false
-    @State private var keyboardHeight: CGFloat = 0
+    @FocusState private var chatFocused: Bool
+    @State private var tabMonitor: Any?
     
     private func sendMessage() {
         guard !chatMessage.trimmingCharacters(in: .whitespaces).isEmpty else { return }
@@ -51,18 +52,17 @@ struct ContentView: View {
                 VStack {
                     Spacer()
                     HStack {
-                        TextInputView(value: $chatMessage, prompt: "Digite sua mensagem...")
+                        TextInputView(value: $chatMessage, prompt: "Digite sua mensagem...", isFocused: $chatFocused)
                             .onSubmit {
                                 sendMessage()
                             }
                             .frame(width: 368, height: 32)
                     }
                     .padding(.horizontal)
-                    .padding(.bottom, keyboardHeight > 0 ? keyboardHeight + 32 : 32)
+                    .padding(.bottom, 32)
 
                 }
                 .frame(maxWidth: 1520)
-                .animation(.easeOut(duration: 0.25), value: keyboardHeight)
                 
                 if disconnected {
                     Color(.black).opacity(0.3)
@@ -79,22 +79,17 @@ struct ContentView: View {
             }
         }
         .ignoresSafeArea()
-        .onReceive(keyboardPublisher) { height in
-            keyboardHeight = height
+        .onAppear {
+            tabMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                if event.keyCode == 48 { // Tab
+                    chatFocused = true
+                    return nil
+                }
+                return event
+            }
         }
-    }
-    
-    // Publisher que emite a altura do teclado (0 quando fecha)
-    var keyboardPublisher: AnyPublisher<CGFloat, Never> {
-        Publishers.Merge(
-            NotificationCenter.default
-                .publisher(for: UIResponder.keyboardWillShowNotification)
-                .compactMap { $0.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect }
-                .map { $0.height },
-            NotificationCenter.default
-                .publisher(for: UIResponder.keyboardWillHideNotification)
-                .map { _ in CGFloat(0) }
-        )
-        .eraseToAnyPublisher()
+        .onDisappear {
+            if let monitor = tabMonitor { NSEvent.removeMonitor(monitor) }
+        }
     }
 }

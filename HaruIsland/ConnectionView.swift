@@ -17,6 +17,7 @@ struct ConnectionView: View {
     
     @State private var nickname: String = ""
     @State private var showGameScene: Bool = false
+    @FocusState private var nicknameFocused: Bool
     
     var body: some View {
         if showGameScene {
@@ -39,7 +40,7 @@ struct ConnectionView: View {
                                 .font(.yusei(size: 24))
                                 .foregroundStyle(Color("darkColor"))
                             
-                            TextInputView(value: $nickname, prompt: "")
+                            TextInputView(value: $nickname, prompt: "", isFocused: $nicknameFocused)
                                 .frame(width: 412)
                                 .onSubmit {
                                     runGame()

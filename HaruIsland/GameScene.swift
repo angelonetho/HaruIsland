@@ -6,7 +6,7 @@
 //
 
 import SpriteKit
-import UIKit
+import AppKit
 internal import Combine
 
 @MainActor
@@ -355,16 +355,16 @@ final class GameScene: SKScene, ObservableObject {
         webSocketTask?.cancel(with: .goingAway, reason: nil)
     }
     
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let touch = touches.first else { return }
-        
-        let location = touch.location(in: self)
-        
+    override func mouseDown(with event: NSEvent) {
+        let location = event.location(in: self)
         let fixedLocation = CGPoint(x: location.x, y: size.height - location.y)
-        
-        if let image = UIImage(named: "roomHitbox") {
-            if isPixelTargetGreen(at: fixedLocation, in: image) {
-                sendPlayerMovementUpdate(position: fixedLocation)
+
+        if let nsImage = NSImage(named: "roomHitbox") {
+            var rect = CGRect(origin: .zero, size: nsImage.size)
+            if let cgImage = nsImage.cgImage(forProposedRect: &rect, context: nil, hints: nil) {
+                if isPixelTargetGreen(at: fixedLocation, in: cgImage) {
+                    sendPlayerMovementUpdate(position: fixedLocation)
+                }
             }
         }
     }
