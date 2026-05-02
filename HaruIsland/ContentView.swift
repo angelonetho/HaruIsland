@@ -35,9 +35,9 @@ struct ContentView: View {
                     .ignoresSafeArea()
                 
                 SpriteView(scene: gameScene, options: [.allowsTransparency])
-                    .aspectRatio(1520.0/960.0, contentMode: .fill)
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .ignoresSafeArea()
+                    .aspectRatio(1520.0/960.0, contentMode: .fit)
+                    //.frame(width: geo.size.width, height: geo.size.height)
+                    //.ignoresSafeArea()
                     .onChange(of: gameScene.connectionState) { oldValue, newValue in
                         if newValue == .connected && !hasHandshaked {
                             print("publishing handshake")
