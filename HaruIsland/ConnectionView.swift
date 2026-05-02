@@ -71,6 +71,7 @@ struct ConnectionView: View {
                         )
                     }
                 }
+                .clipShape(RoundedRectangle(cornerRadius: 8))
                 .aspectRatio(1520.0/960.0, contentMode: .fit)
                 .padding(32)
             }
