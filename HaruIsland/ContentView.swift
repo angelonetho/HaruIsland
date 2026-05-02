@@ -51,6 +51,14 @@ struct ContentView: View {
                     }
                 
                 VStack {
+                    ChatHistoryButton() {
+                        
+                    }
+                    
+                    Spacer()
+                }
+                
+                VStack {
                     HStack{
                         Spacer()
                         CornerButton() {
@@ -75,6 +83,8 @@ struct ContentView: View {
                     
                 }
                 .frame(maxWidth: 1520)
+                
+
                 
                 if !disconnected && isSettingPopupOpen {
                     Color(.black).opacity(0.1)
