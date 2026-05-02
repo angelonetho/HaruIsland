@@ -10,9 +10,11 @@ import SwiftUI
 struct CustomButton: View {
     let action: () -> Void
     let title: String
+    let width: CGFloat
     
-    init(title: String = "Button", action: @escaping () -> Void) {
+    init(title: String = "Button", width: CGFloat = 232, action: @escaping () -> Void) {
         self.title = title
+        self.width = width
         self.action = action
     }
     
@@ -26,18 +28,23 @@ struct CustomButton: View {
                 .frame(maxWidth: .infinity)
                 .padding()
         }
-        .buttonStyle(CustomButtonStyle())
+        .buttonStyle(CustomButtonStyle(width: width))
     }
 }
 
 struct CustomButtonStyle: ButtonStyle {
     
+    let width: CGFloat
     @State private var isHovered = false
+    
+    init(width: CGFloat = 232) {
+        self.width = width
+    }
     
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.yusei(size: 32))
-            .frame(width: 232)
+            .frame(width: width)
             .background(
                 RoundedRectangle(cornerRadius: 16)
                     .fill(.black)

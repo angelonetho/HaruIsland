@@ -19,6 +19,7 @@ struct ContentView: View {
     @StateObject private var gameScene = GameScene()
     @State private var hasHandshaked = false
     @State private var disconnected = false
+    @State private var isSettingPopupOpen = false
     @FocusState private var chatFocused: Bool
     @State private var tabMonitor: Any?
     
@@ -36,8 +37,8 @@ struct ContentView: View {
                 
                 SpriteView(scene: gameScene, options: [.allowsTransparency])
                     .aspectRatio(1520.0/960.0, contentMode: .fit)
-                    //.frame(width: geo.size.width, height: geo.size.height)
-                    //.ignoresSafeArea()
+                //.frame(width: geo.size.width, height: geo.size.height)
+                //.ignoresSafeArea()
                     .onChange(of: gameScene.connectionState) { oldValue, newValue in
                         if newValue == .connected && !hasHandshaked {
                             print("publishing handshake")
@@ -53,7 +54,7 @@ struct ContentView: View {
                     HStack{
                         Spacer()
                         CornerButton() {
-                            
+                            isSettingPopupOpen = true
                         }
                     }
                     Spacer()
@@ -71,9 +72,33 @@ struct ContentView: View {
                     }
                     .padding(.horizontal)
                     .padding(.bottom, 32)
-
+                    
                 }
                 .frame(maxWidth: 1520)
+                
+                if !disconnected && isSettingPopupOpen {
+                    Color(.black).opacity(0.1)
+                    VStack {
+                        HStack {
+                            Text("Settings")
+                                .font(.yusei(size: 24))
+                                .foregroundStyle(.dark)
+                            
+                        }
+                        CustomButton(title: "Disconnect", width: 332 ,action: {
+                            disconnected = false
+                            hasHandshaked = false
+                            showGameScene = false
+                            isSettingPopupOpen = false
+                        })
+                        CustomButton(title: "Close Menu", width: 332 ,action: {
+                            isSettingPopupOpen = false
+                        })
+                    }
+                    .padding()
+                    .background(Color(.background))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
                 
                 if disconnected {
                     Color(.black).opacity(0.3)
@@ -84,6 +109,7 @@ struct ContentView: View {
                             disconnected = false
                             hasHandshaked = false
                             showGameScene = false
+                            isSettingPopupOpen = false
                         })
                     }
                 }
