@@ -13,6 +13,7 @@ internal import Combine
 final class GameScene: SKScene, ObservableObject {
     
     @Published var connectionState: ConnectionState = .disconnected
+    @Published var chatHistory: [String] = []
     
     var lastUpdateTime: TimeInterval = 0
     
@@ -198,10 +199,17 @@ final class GameScene: SKScene, ObservableObject {
     
     private func handleChatMessage(packet: ChatMessagePacket) {
         guard gameState.room != nil else { return }
-        
+
         guard let node = playerNodes[packet.playerUuid] else { return }
-        
+
         node.exhibitChatMessage(message: packet.message)
+
+        let nickname = gameState.room?.players.first(where: { $0.uuid == packet.playerUuid })?.name ?? "?"
+        let entry = "\(nickname): \(packet.message)"
+        chatHistory.append(entry)
+        if chatHistory.count > 7 {
+            chatHistory.removeFirst()
+        }
     }
     
     public func sendHandShakePacketMessage(nickname: String) {
@@ -351,8 +359,13 @@ final class GameScene: SKScene, ObservableObject {
         connectToServer()
     }
     
-    override func willMove(from view: SKView) {
+    func disconnect() {
         webSocketTask?.cancel(with: .goingAway, reason: nil)
+        webSocketTask = nil
+    }
+
+    override func willMove(from view: SKView) {
+        disconnect()
     }
     
     override func mouseDown(with event: NSEvent) {

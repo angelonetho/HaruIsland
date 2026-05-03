@@ -51,6 +51,12 @@ struct ContentView: View {
                     }
                 
                 VStack {
+                    ChatHistoryButton(messages: gameScene.chatHistory) {}
+                    
+                    Spacer()
+                }
+                
+                VStack {
                     HStack{
                         Spacer()
                         CornerButton() {
@@ -76,6 +82,8 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: 1520)
                 
+
+                
                 if !disconnected && isSettingPopupOpen {
                     Color(.black).opacity(0.1)
                     VStack {
@@ -86,6 +94,7 @@ struct ContentView: View {
                             
                         }
                         CustomButton(title: "Disconnect", width: 332 ,action: {
+                            gameScene.disconnect()
                             disconnected = false
                             hasHandshaked = false
                             showGameScene = false
