@@ -9,25 +9,64 @@ import SwiftUI
 
 struct ChatHistoryButton: View {
     let action: () -> Void
+    @State private var isOpen = false
 
     init(action: @escaping () -> Void) {
         self.action = action
     }
 
+    private let buttonHeight: CGFloat = 38
+    private let panelHeight: CGFloat = 256
+
     var body: some View {
-        Button(action: action) {
-            VStack(spacing: 4) {
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(Color("darkColor"))
-                    .frame(width: 16, height: 4)
-                DownwardTriangle()
-                    .fill(Color("darkColor"))
-                    .frame(width: 16, height: 12)
+        VStack(spacing: 0) {
+            ChatHistoryPanel()
+
+            Button(action: {
+                withAnimation(.spring(duration: 0.4)) {
+                    isOpen.toggle()
+                }
+                action()
+            }) {
+                VStack(spacing: 4) {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Color("darkColor"))
+                        .frame(width: 16, height: 4)
+                    DownwardTriangle()
+                        .fill(Color("darkColor"))
+                        .frame(width: 16, height: 12)
+                }
+                .rotationEffect(.degrees(isOpen ? 180 : 0))
+                .padding(.bottom, 6)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.bottom, 6)
-            .frame(maxWidth: .infinity)
+            .buttonStyle(CustomChatHistoryButtonStyle())
         }
-        .buttonStyle(CustomChatHistoryButtonStyle())
+        .frame(maxWidth: 592)
+        .frame(height: isOpen ? panelHeight + buttonHeight : buttonHeight, alignment: .bottom)
+        .clipped()
+        .animation(.spring(duration: 0.4), value: isOpen)
+    }
+}
+
+struct ChatHistoryPanel: View {
+    var body: some View {
+        Rectangle()
+            .fill(.white.opacity(0.9))
+            .frame(maxWidth: .infinity)
+            .frame(height: 256)
+            .clipShape(
+                UnevenRoundedRectangle(cornerRadii: RectangleCornerRadii(
+                    topLeading: 0,
+                    bottomLeading: 16,
+                    bottomTrailing: 16,
+                    topTrailing: 0
+                ))
+            )
+            .overlay(
+                ThreeSidedBorder(cornerRadius: 16, insetAmount: 2)
+                    .stroke(Color("darkColor"), lineWidth: 4)
+            )
     }
 }
 
