@@ -51,9 +51,7 @@ struct ContentView: View {
                     }
                 
                 VStack {
-                    ChatHistoryButton() {
-                        
-                    }
+                    ChatHistoryButton(messages: gameScene.chatHistory) {}
                     
                     Spacer()
                 }

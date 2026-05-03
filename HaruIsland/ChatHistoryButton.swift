@@ -9,9 +9,11 @@ import SwiftUI
 
 struct ChatHistoryButton: View {
     let action: () -> Void
+    let messages: [String]
     @State private var isOpen = false
 
-    init(action: @escaping () -> Void) {
+    init(messages: [String] = [], action: @escaping () -> Void) {
+        self.messages = messages
         self.action = action
     }
 
@@ -20,7 +22,7 @@ struct ChatHistoryButton: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ChatHistoryPanel()
+            ChatHistoryPanel(messages: messages)
 
             Button(action: {
                 withAnimation(.spring(duration: 0.4)) {
@@ -50,23 +52,35 @@ struct ChatHistoryButton: View {
 }
 
 struct ChatHistoryPanel: View {
+    let messages: [String]
+
     var body: some View {
-        Rectangle()
-            .fill(.white.opacity(0.9))
-            .frame(maxWidth: .infinity)
-            .frame(height: 256)
-            .clipShape(
-                UnevenRoundedRectangle(cornerRadii: RectangleCornerRadii(
-                    topLeading: 0,
-                    bottomLeading: 16,
-                    bottomTrailing: 16,
-                    topTrailing: 0
-                ))
-            )
-            .overlay(
-                ThreeSidedBorder(cornerRadius: 16, insetAmount: 2)
-                    .stroke(Color("darkColor"), lineWidth: 4)
-            )
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(messages, id: \.self) { entry in
+                let parts = entry.split(separator: ":", maxSplits: 1)
+                let prefix = parts.count > 0 ? String(parts[0]) + ":" : entry
+                let body   = parts.count > 1 ? String(parts[1]) : ""
+                Text("\(Text(prefix).foregroundStyle(Color("darkColor")))\(Text(body).foregroundStyle(Color.black))")
+                    .font(.yusei(size: 20))
+            }
+            Spacer()
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(height: 256)
+        .background(.white.opacity(0.9))
+        .clipShape(
+            UnevenRoundedRectangle(cornerRadii: RectangleCornerRadii(
+                topLeading: 0,
+                bottomLeading: 16,
+                bottomTrailing: 16,
+                topTrailing: 0
+            ))
+        )
+        .overlay(
+            ThreeSidedBorder(cornerRadius: 16, insetAmount: 2)
+                .stroke(Color("darkColor"), lineWidth: 4)
+        )
     }
 }
 
