@@ -20,11 +20,18 @@ struct ContentView: View {
     @State private var hasHandshaked = false
     @State private var disconnected = false
     @State private var isSettingPopupOpen = false
+    @State private var isAdminPanelOpen = false
     @FocusState private var chatFocused: Bool
     @State private var tabMonitor: Any?
-    
+
     private func sendMessage() {
-        guard !chatMessage.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        let trimmed = chatMessage.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return }
+        if trimmed == ".admin" {
+            isAdminPanelOpen = true
+            chatMessage = ""
+            return
+        }
         gameScene.sendChatMessage(message: chatMessage)
         chatMessage = ""
     }
@@ -84,6 +91,13 @@ struct ContentView: View {
                 
 
                 
+                if isAdminPanelOpen {
+                    AdminPanelView(
+                        rooms: [gameScene.currentRoom].compactMap { $0 },
+                        onClose: { isAdminPanelOpen = false }
+                    )
+                }
+
                 if !disconnected && isSettingPopupOpen {
                     Color(.black).opacity(0.1)
                     VStack {

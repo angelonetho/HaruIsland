@@ -14,6 +14,7 @@ final class GameScene: SKScene, ObservableObject {
     
     @Published var connectionState: ConnectionState = .disconnected
     @Published var chatHistory: [String] = []
+    @Published var currentRoom: Room?
     
     var lastUpdateTime: TimeInterval = 0
     
@@ -104,6 +105,7 @@ final class GameScene: SKScene, ObservableObject {
                 let packet = try decoder.decode(RoomPacket.self, from: data)
                 print("RECEBIDO: \(packet)")
                 self.gameState.room = packet.room
+                self.currentRoom = packet.room
                 
             case .playerMovement:
                 let packet = try decoder.decode(PlayerMovementPacket.self, from: data)
@@ -164,18 +166,20 @@ final class GameScene: SKScene, ObservableObject {
     
     private func handleAddPlayer(packet: AddPlayerPacket) {
         guard gameState.room != nil else { return }
-        
+
         let newPlayer = packet.player
-        
+
         gameState.room?.players.append(newPlayer)
+        currentRoom = gameState.room
     }
     
     private func handleRemovePlayer(packet: RemovePlayerPacket) {
         guard gameState.room != nil else { return }
-        
+
         if let index = gameState.room?.players.firstIndex(where: { $0.uuid == packet.playerUuid }) {
             gameState.room?.players.remove(at: index)
         }
+        currentRoom = gameState.room
     }
     
     private func handlePlayerPosition(packet: PlayerPositionPacket) {
