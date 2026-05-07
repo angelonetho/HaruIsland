@@ -14,6 +14,7 @@ class PlayerNode: SKNode {
     let nicknameLabel: SKLabelNode
     let playerMovementSpeed: CGFloat = 200
     let chatContainer: SKShapeNode
+    let chatTail: SKShapeNode
     let chatMessage: SKLabelNode
     
     init(player: Player) {
@@ -30,6 +31,7 @@ class PlayerNode: SKNode {
         self.nicknameLabel = SKLabelNode(text: player.name)
         
         self.chatContainer = SKShapeNode(rectOf: CGSize(width: 100, height: 30))
+        self.chatTail = SKShapeNode()
         self.chatMessage = SKLabelNode(text: "")
         
         super.init()
@@ -52,12 +54,25 @@ class PlayerNode: SKNode {
         chatMessage.horizontalAlignmentMode = .center
         chatMessage.verticalAlignmentMode = .center
         chatMessage.fontColor = .black.withAlphaComponent(0.8)
+        chatMessage.numberOfLines = 0
+        chatMessage.preferredMaxLayoutWidth = 200
+
+        let tailPath = CGMutablePath()
+        tailPath.move(to: CGPoint(x: -8, y: 0))
+        tailPath.addLine(to: CGPoint(x: 8, y: 0))
+        tailPath.addLine(to: CGPoint(x: 0, y: -10))
+        tailPath.closeSubpath()
+        chatTail.path = tailPath
+        chatTail.fillColor = .white.withAlphaComponent(0.8)
+        chatTail.strokeColor = .clear
+        chatContainer.addChild(chatTail)
 
         chatContainer.fillColor = .white.withAlphaComponent(0.8)
+        chatContainer.strokeColor = .clear
         chatContainer.position = CGPoint(x: 0, y: sprite.size.height / 2 + 36)
         chatContainer.zPosition = 10
         addChild(chatContainer)
-        
+
         chatContainer.addChild(chatMessage)
         
         chatContainer.alpha = 0.0
@@ -72,20 +87,31 @@ class PlayerNode: SKNode {
         chatContainer.removeAllActions()
         chatMessage.removeAllActions()
         
-        self.chatMessage.text = message
-        
+        let truncated = String(PrefixSequence(message, maxLength: 192))
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = .center
+        self.chatMessage.attributedText = NSAttributedString(
+            string: truncated,
+            attributes: [
+                .font: NSFont(name: "Arial", size: 24)!,
+                .foregroundColor: NSColor.black.withAlphaComponent(0.8),
+                .paragraphStyle: paragraphStyle
+            ]
+        )
+
         let textSize = chatMessage.frame.size
-        
+
         let padding: CGFloat = 16
         let containerWidth = textSize.width + padding * 2
-        let containerHeight = textSize.height + padding * 1
+        let containerHeight = textSize.height + padding
         
         chatContainer.path = CGPath(
-            roundedRect: CGRect(x: -containerWidth / 2, y: -containerHeight/2, width: containerWidth, height: containerHeight),
+            roundedRect: CGRect(x: -containerWidth / 2, y: 0, width: containerWidth, height: containerHeight),
             cornerWidth: 8,
             cornerHeight: 10,
             transform: nil
         )
+        chatMessage.position = CGPoint(x: 0, y: containerHeight / 2)
         
         chatContainer.alpha = 1.0
         chatMessage.alpha = 1.0

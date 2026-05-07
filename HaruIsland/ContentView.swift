@@ -77,7 +77,7 @@ struct ContentView: View {
                 VStack {
                     Spacer()
                     HStack {
-                        TextInputView(value: $chatMessage, prompt: "Digite sua mensagem...", maxCharacter: 24, isFocused: $chatFocused)
+                        TextInputView(value: $chatMessage, prompt: "Digite sua mensagem...", maxCharacter: 96, isFocused: $chatFocused)
                             .onSubmit {
                                 sendMessage()
                             }
