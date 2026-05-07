@@ -24,7 +24,7 @@ struct ContentView: View {
     @State private var isAdminPanelOpen = false
     @FocusState private var chatFocused: Bool
     @State private var tabMonitor: Any?
-
+    
     private func sendMessage() {
         let trimmed = chatMessage.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
@@ -101,7 +101,7 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: 1520)
                 
-
+                
                 
                 if isAdminPanelOpen {
                     AdminPanelView(
@@ -109,7 +109,7 @@ struct ContentView: View {
                         onClose: { isAdminPanelOpen = false }
                     )
                 }
-
+                
                 if !disconnected && isSettingPopupOpen {
                     Color(.black).opacity(0.1)
                     VStack {
@@ -136,10 +136,17 @@ struct ContentView: View {
                 }
                 
                 if !disconnected && connecting {
-                    Color(.black).opacity(0.3)
+                    EllipticalGradient(
+                        stops: [
+                            Gradient.Stop(color: Color(red: 1, green: 0.93, blue: 0.76), location: 0.00),
+                            Gradient.Stop(color: Color(red: 0.94, green: 0.79, blue: 0.44), location: 1.00),
+                        ],
+                        center: UnitPoint(x: 0.5, y: 0.5)
+                    )
                     VStack {
                         Text("Connecting...")
                             .font(.yusei(size: 24))
+                            .foregroundStyle(.dark)
                     }
                 }
                 
