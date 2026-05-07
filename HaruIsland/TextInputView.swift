@@ -10,6 +10,7 @@ import SwiftUI
 public struct TextInputView: View {
     @Binding var value: String
     let prompt: String
+    var maxCharacter: Int = 64
 
     @FocusState.Binding var isFocused: Bool
 
@@ -31,6 +32,13 @@ public struct TextInputView: View {
                 .padding()
                 .padding(.horizontal, 8)
                 .font(.yusei(size: 28))
+                .onChange(of: value) {
+                    oldValue, newValue in
+                    if newValue.count > maxCharacter {
+                        value = String(newValue.prefix(maxCharacter))
+                    }
+                        
+                }
         }
         .frame(width: 412)
         .background(
