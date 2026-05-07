@@ -19,11 +19,13 @@ struct ContentView: View {
     @StateObject private var gameScene = GameScene()
     @State private var hasHandshaked = false
     @State private var disconnected = false
+    @State private var connecting = false
+    @State private var connectingDots = 0
     @State private var isSettingPopupOpen = false
     @State private var isAdminPanelOpen = false
     @FocusState private var chatFocused: Bool
     @State private var tabMonitor: Any?
-
+    
     private func sendMessage() {
         let trimmed = chatMessage.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
@@ -54,6 +56,17 @@ struct ContentView: View {
                         }
                         if newValue == .disconnected {
                             disconnected = true
+                            connecting = false
+                        }
+                        
+                        if newValue == .connecting {
+                            connecting = true
+                            disconnected = false
+                        }
+                        
+                        if newValue == .connected {
+                            connecting = false
+                            disconnected = false
                         }
                     }
                 
@@ -89,7 +102,7 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: 1520)
                 
-
+                
                 
                 if isAdminPanelOpen {
                     AdminPanelView(
@@ -97,7 +110,7 @@ struct ContentView: View {
                         onClose: { isAdminPanelOpen = false }
                     )
                 }
-
+                
                 if !disconnected && isSettingPopupOpen {
                     Color(.black).opacity(0.1)
                     VStack {
@@ -121,6 +134,39 @@ struct ContentView: View {
                     .padding()
                     .background(Color(.background))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+                
+                if !disconnected && connecting {
+                    EllipticalGradient(
+                        stops: [
+                            Gradient.Stop(color: Color(red: 1, green: 0.93, blue: 0.76), location: 0.00),
+                            Gradient.Stop(color: Color(red: 0.94, green: 0.79, blue: 0.44), location: 1.00),
+                        ],
+                        center: UnitPoint(x: 0.5, y: 0.5)
+                    )
+                    VStack {
+                        HStack(spacing: 0) {
+                            Text("Connecting")
+                                .font(.yusei(size: 24))
+                                .foregroundStyle(.dark)
+                            Text(".").opacity(connectingDots >= 1 ? 1 : 0)
+                                .font(.yusei(size: 24))
+                                .foregroundStyle(.dark)
+                            Text(".").opacity(connectingDots >= 2 ? 1 : 0)
+                                .font(.yusei(size: 24))
+                                .foregroundStyle(.dark)
+                            Text(".").opacity(connectingDots >= 3 ? 1 : 0)
+                                .font(.yusei(size: 24))
+                                .foregroundStyle(.dark)
+                        }
+                        .onAppear {
+                            connectingDots = 1
+                            Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { timer in
+                                guard connecting else { timer.invalidate(); return }
+                                connectingDots = connectingDots % 3 + 1
+                            }
+                        }
+                    }
                 }
                 
                 if disconnected {
