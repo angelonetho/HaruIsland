@@ -19,6 +19,7 @@ struct ContentView: View {
     @StateObject private var gameScene = GameScene()
     @State private var hasHandshaked = false
     @State private var disconnected = false
+    @State private var connecting = false
     @State private var isSettingPopupOpen = false
     @State private var isAdminPanelOpen = false
     @FocusState private var chatFocused: Bool
@@ -54,6 +55,17 @@ struct ContentView: View {
                         }
                         if newValue == .disconnected {
                             disconnected = true
+                            connecting = false
+                        }
+                        
+                        if newValue == .connecting {
+                            connecting = true
+                            disconnected = false
+                        }
+                        
+                        if newValue == .connected {
+                            connecting = false
+                            disconnected = false
                         }
                     }
                 
@@ -121,6 +133,14 @@ struct ContentView: View {
                     .padding()
                     .background(Color(.background))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+                
+                if !disconnected && connecting {
+                    Color(.black).opacity(0.3)
+                    VStack {
+                        Text("Connecting...")
+                            .font(.yusei(size: 24))
+                    }
                 }
                 
                 if disconnected {
