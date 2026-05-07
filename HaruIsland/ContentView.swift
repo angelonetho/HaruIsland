@@ -20,6 +20,7 @@ struct ContentView: View {
     @State private var hasHandshaked = false
     @State private var disconnected = false
     @State private var connecting = false
+    @State private var connectingDots = 0
     @State private var isSettingPopupOpen = false
     @State private var isAdminPanelOpen = false
     @FocusState private var chatFocused: Bool
@@ -144,9 +145,27 @@ struct ContentView: View {
                         center: UnitPoint(x: 0.5, y: 0.5)
                     )
                     VStack {
-                        Text("Connecting...")
-                            .font(.yusei(size: 24))
-                            .foregroundStyle(.dark)
+                        HStack(spacing: 0) {
+                            Text("Connecting")
+                                .font(.yusei(size: 24))
+                                .foregroundStyle(.dark)
+                            Text(".").opacity(connectingDots >= 1 ? 1 : 0)
+                                .font(.yusei(size: 24))
+                                .foregroundStyle(.dark)
+                            Text(".").opacity(connectingDots >= 2 ? 1 : 0)
+                                .font(.yusei(size: 24))
+                                .foregroundStyle(.dark)
+                            Text(".").opacity(connectingDots >= 3 ? 1 : 0)
+                                .font(.yusei(size: 24))
+                                .foregroundStyle(.dark)
+                        }
+                        .onAppear {
+                            connectingDots = 1
+                            Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { timer in
+                                guard connecting else { timer.invalidate(); return }
+                                connectingDots = connectingDots % 3 + 1
+                            }
+                        }
                     }
                 }
                 
