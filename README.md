@@ -13,7 +13,7 @@
   <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-0.4-1B3550">
 </p>
 
-<!-- TODO: gravar docs/media/hero.gif e descomentar: ![Duas janelas do Haru Island conectadas ao mesmo servidor](docs/media/hero.gif) -->
+![Duas janelas do Haru Island conectadas ao mesmo servidor](docs/media/hero.gif)
 
 É a metade cliente do Haru Island, o mesmo projeto pessoal de estudo do servidor: um app nativo, sem engine de jogo e sem dependências externas, que fala com o servidor por um protocolo JSON próprio sobre WebSocket. O primeiro commit é de dezembro de 2025, quando o app ainda era para iPad. Em maio de 2026 ele foi portado para uma experiência nativa de Mac ([`23ef5f9`](../../commit/23ef5f9)). Está em desenvolvimento, na versão 0.4.
 
@@ -29,11 +29,9 @@
 - Abrir o painel de admin digitando `.admin` no chat: ele lista as salas e quem está em cada uma ([`AdminPanelView`](HaruIsland/AdminPanelView.swift)).
 - Desconectar pelo menu de configurações (botão `?` no canto) e reconectar pela tela *Connection Lost* quando a conexão cai.
 
-<!-- TODO: gravar as imagens e descomentar
 | Entrada | Chat e histórico | Painel de admin |
 |:---:|:---:|:---:|
 | ![Tela de entrada](docs/media/connection.png) | ![Chat com balões e histórico aberto](docs/media/chat.gif) | ![Painel de admin](docs/media/admin-panel.png) |
--->
 
 ## Stack
 
