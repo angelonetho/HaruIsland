@@ -72,38 +72,28 @@ Três peças fazem o app funcionar:
 
 ### Como um pacote vira um nó na tela
 
-```
-   SwiftUI                    GameScene (@MainActor)                    Servidor
-                                                                     (Spring Boot)
- ConnectionView                     │                                      │
-   apelido + Connect                │                                      │
-        │                           │                                      │
-        ▼                           │                                      │
- ContentView ── @StateObject ──────►│ didMove(to:) → connectToServer()     │
-        ▲                           ├───── handshake wss://…/ws/game ─────►│
-        │ connectionState           │      sendPing ok → .connected        │
-        │ = .connected              │                                      │
-        ├── sendHandShakePacket ───►├───── NEW_CONNECTION {nickname} ─────►│
-        │                           │                                      │
-        │                           │◄──── PLAYER / ROOM / ADD_PLAYER ─────┤
-        │                           │      receive → DispatchQueue.main    │
-        │                           │      PacketHeader → packetType       │
-        │                           │      decodifica o struct concreto    │
-        │                           │      altera gameState.room           │
-        │                           │                                      │
-        │                           │  update(_:) a cada frame             │
-        │                           │   renderPlayersInRoom(deltaTime:)    │
-        │                           │    ├─ UUID novo      → PlayerNode    │
-        │                           │    ├─ UUID sumiu     → removeFromParent
-        │                           │    └─ destino ≠ pos. → anda 300 pt/s │
-        │                           │                                      │
-        │  clique na ilha           │                                      │
-        │  (mouseDown + máscara) ──►├───── PLAYER_MOVEMENT {x, y} ────────►│
-        │                           ├───── PLAYER_POSITION ao chegar ─────►│
-        │  Enter no chat ──────────►├───── CHAT_MESSAGE {message} ────────►│
-        │                           │                                      │
-        │◄── @Published ────────────┤  chatHistory, currentRoom,           │
-        │    (histórico, admin)     │  connectionState                     │
+```mermaid
+sequenceDiagram
+    participant UI as SwiftUI (ConnectionView / ContentView)
+    participant GS as GameScene (@MainActor)
+    participant S as Servidor (Spring Boot)
+
+    UI->>GS: @StateObject, didMove(to:) chama connectToServer()
+    GS->>S: handshake wss://…/ws/game
+    Note over GS: sendPing ok, connectionState = .connected
+    UI->>GS: sendHandShakePacket (apelido + Connect)
+    GS->>S: NEW_CONNECTION {nickname}
+    S-->>GS: PLAYER / ROOM / ADD_PLAYER
+    Note over GS: receive na DispatchQueue.main<br/>PacketHeader lê o packetType<br/>decodifica o struct concreto<br/>altera gameState.room
+    loop update(_:) a cada frame
+        Note over GS: renderPlayersInRoom(deltaTime:)<br/>UUID novo vira PlayerNode<br/>UUID que sumiu sai da cena<br/>destino diferente da posição: anda 300 pt/s
+    end
+    UI->>GS: clique na ilha (mouseDown + máscara)
+    GS->>S: PLAYER_MOVEMENT {x, y}
+    GS->>S: PLAYER_POSITION ao chegar
+    UI->>GS: Enter no chat
+    GS->>S: CHAT_MESSAGE {message}
+    GS-->>UI: @Published chatHistory, currentRoom, connectionState
 ```
 
 A rede nunca cria nem move nós diretamente. Os handlers de pacote só alteram `gameState.room`. Quem transforma esse estado em nós é `renderPlayersInRoom`, chamado a cada frame pelo `update(_:)` da cena, que compara a lista de jogadores com `playerNodes`, cria o que falta, remove o que sobrou e move o resto. A única exceção é o chat, que chama `exhibitChatMessage` direto no nó do remetente.
