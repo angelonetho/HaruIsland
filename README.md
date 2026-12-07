@@ -15,19 +15,19 @@
 
 <!-- TODO: gravar docs/media/hero.gif e descomentar: ![Duas janelas do Haru Island conectadas ao mesmo servidor](docs/media/hero.gif) -->
 
-É a metade cliente do Haru Island, o mesmo projeto pessoal de estudo do servidor: um app nativo, sem engine de jogo e sem dependências externas, que fala com o servidor por um protocolo JSON próprio sobre WebSocket. O primeiro commit é de dezembro de 2025, quando o app ainda era para iPad; em maio de 2026 ele foi portado para uma experiência nativa de Mac ([`23ef5f9`](../../commit/23ef5f9)). Está em desenvolvimento, na versão 0.4.
+É a metade cliente do Haru Island, o mesmo projeto pessoal de estudo do servidor: um app nativo, sem engine de jogo e sem dependências externas, que fala com o servidor por um protocolo JSON próprio sobre WebSocket. O primeiro commit é de dezembro de 2025, quando o app ainda era para iPad. Em maio de 2026 ele foi portado para uma experiência nativa de Mac ([`23ef5f9`](../../commit/23ef5f9)). Está em desenvolvimento, na versão 0.4.
 
 **Servidor:** [angelonetho/haru-island-server](https://github.com/angelonetho/haru-island-server)
 
 ## O que dá para fazer
 
-- **Entrar com um apelido** de até 12 caracteres, na tela inicial ([`ConnectionView`](HaruIsland/ConnectionView.swift)).
-- **Andar pela ilha clicando.** Cliques no mar ou no céu são ignorados: só a área andável da ilha vira movimento.
-- **Ver os outros jogadores** entrando, saindo e andando ao vivo, cada um com o apelido embaixo do personagem.
-- **Conversar.** `Tab` foca o campo de chat; a mensagem (até 96 caracteres) aparece num balão sobre o personagem por 3 segundos, com quebra de linha.
-- **Rever o chat** num painel retrátil no topo da tela, com as 7 últimas mensagens ([`ChatHistoryButton`](HaruIsland/ChatHistoryButton.swift)).
-- **Abrir o painel de admin** digitando `.admin` no chat: ele lista as salas e quem está em cada uma ([`AdminPanelView`](HaruIsland/AdminPanelView.swift)).
-- **Desconectar** pelo menu de configurações (botão `?` no canto), e **reconectar** pela tela *Connection Lost* quando a conexão cai.
+- Entrar com um apelido de até 12 caracteres, na tela inicial ([`ConnectionView`](HaruIsland/ConnectionView.swift)).
+- Andar pela ilha clicando. Cliques no mar ou no céu são ignorados: só a área andável da ilha vira movimento.
+- Ver os outros jogadores entrando, saindo e andando ao vivo, cada um com o apelido embaixo do personagem.
+- Conversar. `Tab` foca o campo de chat, e a mensagem (até 96 caracteres) aparece num balão sobre o personagem por 3 segundos, com quebra de linha.
+- Rever o chat num painel retrátil no topo da tela, com as 7 últimas mensagens ([`ChatHistoryButton`](HaruIsland/ChatHistoryButton.swift)).
+- Abrir o painel de admin digitando `.admin` no chat: ele lista as salas e quem está em cada uma ([`AdminPanelView`](HaruIsland/AdminPanelView.swift)).
+- Desconectar pelo menu de configurações (botão `?` no canto) e reconectar pela tela *Connection Lost* quando a conexão cai.
 
 <!-- TODO: gravar as imagens e descomentar
 | Entrada | Chat e histórico | Painel de admin |
@@ -66,11 +66,11 @@ HaruIsland/
 
 Três peças fazem o app funcionar:
 
-**[`GameScene`](HaruIsland/GameScene.swift)** é ao mesmo tempo um `SKScene` e um `ObservableObject`. É dona do `URLSessionWebSocketTask`, do estado do jogo (`GameState`, com o jogador local e a sala) e do dicionário `playerNodes`, que liga cada UUID ao seu nó na tela. Ela publica para o SwiftUI só três coisas: `connectionState`, `chatHistory` e `currentRoom`.
+[`GameScene`](HaruIsland/GameScene.swift) é ao mesmo tempo um `SKScene` e um `ObservableObject`. É dona do `URLSessionWebSocketTask`, do estado do jogo (`GameState`, com o jogador local e a sala) e do dicionário `playerNodes`, que liga cada UUID ao seu nó na tela. Ela publica para o SwiftUI só três coisas: `connectionState`, `chatHistory` e `currentRoom`.
 
-**[`ContentView`](HaruIsland/ContentView.swift)** cria a cena com `@StateObject`, a exibe num `SpriteView` e desenha por cima o HUD: campo de chat, histórico, botão de configurações, painel de admin e as telas de *Connecting* e *Connection Lost*. É ela que observa `connectionState` e, quando a conexão abre, manda o pacote de handshake com o apelido.
+[`ContentView`](HaruIsland/ContentView.swift) cria a cena com `@StateObject`, a exibe num `SpriteView` e desenha por cima o HUD: campo de chat, histórico, botão de configurações, painel de admin e as telas de *Connecting* e *Connection Lost*. É ela que observa `connectionState` e, quando a conexão abre, manda o pacote de handshake com o apelido.
 
-**[`PlayerNode`](HaruIsland/Nodes/PlayerNode.swift)** é um `SKNode` com o sprite do personagem, o rótulo do apelido e o balão de chat, que some sozinho depois de 3 segundos.
+[`PlayerNode`](HaruIsland/Nodes/PlayerNode.swift) é um `SKNode` com o sprite do personagem, o rótulo do apelido e o balão de chat, que some sozinho depois de 3 segundos.
 
 ### Como um pacote vira um nó na tela
 
@@ -108,7 +108,7 @@ Três peças fazem o app funcionar:
         │    (histórico, admin)     │  connectionState                     │
 ```
 
-A rede nunca cria nem move nós diretamente. Os handlers de pacote só alteram `gameState.room`; quem transforma esse estado em nós é `renderPlayersInRoom`, chamado a cada frame pelo `update(_:)` da cena, que compara a lista de jogadores com `playerNodes`, cria o que falta, remove o que sobrou e move o resto. A única exceção é o chat, que chama `exhibitChatMessage` direto no nó do remetente.
+A rede nunca cria nem move nós diretamente. Os handlers de pacote só alteram `gameState.room`. Quem transforma esse estado em nós é `renderPlayersInRoom`, chamado a cada frame pelo `update(_:)` da cena, que compara a lista de jogadores com `playerNodes`, cria o que falta, remove o que sobrou e move o resto. A única exceção é o chat, que chama `exhibitChatMessage` direto no nó do remetente.
 
 ## Protocolo
 
@@ -118,16 +118,16 @@ JSON puro em frames de texto, com os mesmos oito tipos do servidor. Os nomes em 
 |---|---|---|
 | `NEW_CONNECTION` | **Envia** uma vez, quando a conexão abre | Nada ainda: é o pedido para entrar, com o apelido |
 | `PLAYER` | **Recebe** logo depois, só ele | Guarda em `gameState.player` quem é o jogador local (o UUID vem do servidor) |
-| `ROOM` | **Recebe** logo depois, só ele | Carrega a sala com todos os jogadores; no frame seguinte cada um vira um `PlayerNode` |
-| `ADD_PLAYER` | **Recebe** quando alguém entra | Adiciona o jogador à sala; o nó aparece no próximo frame |
-| `REMOVE_PLAYER` | **Recebe** quando alguém sai | Tira o jogador da sala; o nó é removido no próximo frame |
-| `PLAYER_MOVEMENT` | **Envia** a cada clique válido; **recebe** dos outros | Define o *destino*; o personagem anda até lá |
-| `PLAYER_POSITION` | **Envia** ao chegar ao destino; **recebe** dos outros | Define a *posição atual*, corrigindo onde o personagem está |
-| `CHAT_MESSAGE` | **Envia** ao apertar Enter; **recebe** dos outros | Mostra o balão sobre o personagem e acrescenta ao histórico |
+| `ROOM` | **Recebe** logo depois, só ele | Carrega a sala com todos os jogadores. No frame seguinte cada um vira um `PlayerNode` |
+| `ADD_PLAYER` | **Recebe** quando alguém entra | Adiciona o jogador à sala. O nó aparece no próximo frame |
+| `REMOVE_PLAYER` | **Recebe** quando alguém sai | Tira o jogador da sala. O nó é removido no próximo frame |
+| `PLAYER_MOVEMENT` | **Envia** a cada clique válido e **recebe** dos outros | Define o *destino*. O personagem anda até lá |
+| `PLAYER_POSITION` | **Envia** ao chegar ao destino e **recebe** dos outros | Define a *posição atual*, corrigindo onde o personagem está |
+| `CHAT_MESSAGE` | **Envia** ao apertar Enter e **recebe** dos outros | Mostra o balão sobre o personagem e acrescenta ao histórico |
 
-**Como o cliente decodifica.** Todo pacote que chega é decodificado duas vezes: primeiro como [`PacketHeader`](HaruIsland/Packet/PacketHeader.swift), um struct que só lê o campo `packetType`; depois, com o tipo em mãos, como o struct concreto (`RoomPacket`, `ChatMessagePacket` etc.). O `switch` fica em `handleReceivedMessage`, na [`GameScene`](HaruIsland/GameScene.swift).
+Na decodificação, todo pacote que chega passa por duas etapas. Primeiro vira um [`PacketHeader`](HaruIsland/Packet/PacketHeader.swift), um struct que só lê o campo `packetType`. Depois, com o tipo em mãos, é decodificado como o struct concreto (`RoomPacket`, `ChatMessagePacket` etc.). O `switch` fica em `handleReceivedMessage`, na [`GameScene`](HaruIsland/GameScene.swift).
 
-**Como o cliente codifica.** Cada pacote é um struct que conforma ao protocolo [`Packet`](HaruIsland/Packet/Packet.swift). Os que o cliente envia carregam uma propriedade `packetType` com o valor em texto do enum, então o `JSONEncoder` já a serializa como campo comum, no mesmo formato que o Jackson produz do lado do servidor:
+Na codificação, cada pacote é um struct que conforma ao protocolo [`Packet`](HaruIsland/Packet/Packet.swift). Os que o cliente envia carregam uma propriedade `packetType` com o valor em texto do enum, então o `JSONEncoder` já a serializa como campo comum, no mesmo formato que o Jackson produz do lado do servidor:
 
 ```json
 {"packetType":"PLAYER_MOVEMENT","playerUuid":"…","x":812,"y":640}
@@ -137,7 +137,7 @@ JSON puro em frames de texto, com os mesmos oito tipos do servidor. Os nomes em 
 
 ## Decisões técnicas
 
-### A rede escreve estado; o frame desenha
+### A rede altera o estado e o frame desenha
 
 Os handlers de pacote não tocam em `SKNode`. Eles só alteram `gameState.room`, e `renderPlayersInRoom` reconcilia esse estado com a tela a cada frame. Com isso, criar, remover e mover personagens acontece num único lugar, e a ordem em que os pacotes chegam importa menos: se um `ADD_PLAYER` e um `PLAYER_MOVEMENT` do mesmo jogador chegam antes do próximo frame, o nó já nasce com o destino certo e começa a andar.
 
@@ -182,17 +182,17 @@ As callbacks do `URLSessionWebSocketTask` chegam fora da main thread. A cena é 
 
 O cliente conecta ao servidor hospedado no Render, `wss://haru-island-server-test.onrender.com/ws/game`. O endereço está fixo em `connectToServer()`, na [`GameScene`](HaruIsland/GameScene.swift).
 
-**Para usar um servidor local**, suba o [haru-island-server](https://github.com/angelonetho/haru-island-server) com `./mvnw spring-boot:run` e troque a URL por `ws://localhost:8080/ws/game`.
+Para usar um servidor local, suba o [haru-island-server](https://github.com/angelonetho/haru-island-server) com `./mvnw spring-boot:run` e troque a URL por `ws://localhost:8080/ws/game`.
 <!-- TODO: confirmar se ws:// para localhost funciona sem exceção de App Transport Security no Info.plist. -->
 
-**Para testar o multiplayer**, abra uma segunda janela com `⌘N`. Cada janela cria a própria `GameScene` e, com ela, a própria conexão, então duas janelas lado a lado são dois jogadores na mesma ilha.
+Para testar o multiplayer, abra uma segunda janela com `⌘N`. Cada janela cria a própria `GameScene` e, com ela, a própria conexão, então duas janelas lado a lado são dois jogadores na mesma ilha.
 
 ## Próximos passos
 
 - Termos de uso e política de privacidade ([issue #13](../../issues/13), ainda aberta).
 - Tornar a URL do servidor configurável, em vez de fixa no código.
 - O painel de admin é uma primeira versão: abre por um comando no chat, sem autenticação, e mostra só a sala em que o cliente está.
-- Não há target de testes; a validação até aqui foi manual, com o cliente conectado ao servidor.
+- Não há target de testes. A validação até aqui foi manual, com o cliente conectado ao servidor.
 
 ## Autoria
 
